@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pretraga oglasa</title>
+<meta name="claude:search" content="Alat za pretragu nekretnina koji iz jednog obrasca pravi linkove za pretragu na četiri srpska oglasna portala: Halo oglasi, 4zida, KupujemProdajem i Nekretnine.rs. Korisnik bira stan ili kuću, opštine u Beogradu, cenu, kvadraturu, strukturu i samo vlasnike, pa jednim dodirom otvara filtrirane rezultate na svakom sajtu. Pretrage se mogu sačuvati pod imenom. Liči na pokretač pretrage ili agregator linkova.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b5d63">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pretraga">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mute:light-dark(#5b6268,#9aa7ab);--rule:light-dark(#dfe3e6,#24323a);--field:light-dark(#f4f6f7,#152126);--acc:light-dark(#0b5d63,#4fb3ba);--acc-ink:light-dark(#ffffff,#06201f);--warn:light-dark(#8a4b00,#f0b45c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{overflow-x:clip;margin:0;padding:0;width:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+h1,h2,h3{line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--acc);color:var(--acc-ink)}
+header .wrap{padding-top:26px;padding-bottom:22px}
+header h1{font:700 clamp(32px,6vw,46px)/1.05 "Libre Caslon Text",Georgia,serif}
+header p{margin:8px 0 0;max-width:62ch;opacity:.92}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Pretraga oglasa</h1>
+    <p>Kriterijume uneseš jednom, a ista pretraga se otvara na Halo oglasima, 4zidi, KupujemProdajem i Nekretnine.rs. Oglase gledaš na samom sajtu, kao i svaki posetilac.</p>
+  </div>
+</header>
+
+<style>
+main .wrap{display:grid;gap:28px;padding-top:24px;padding-bottom:40px}
+@media(min-width:900px){main .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}}
+form{display:grid;gap:20px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+legend{font-weight:600;margin-bottom:8px;padding:0}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--rule);border-radius:22px;background:var(--field);font-size:15px;user-select:none}
+.chip input:checked+span{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.chip input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.f input,.f select,.save input{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--field);font-size:16px}
+.tog{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-weight:600}
+.tog input{width:22px;height:22px;accent-color:var(--acc)}
+.hint{font-size:14px;color:var(--mute);margin:0}
+#zahtev{width:100%;min-height:120px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--field);font-family:inherit;font-size:15px;line-height:1.4;resize:vertical}
+#zRep{font-size:14px;line-height:1.45}
+.topbar{display:grid;gap:6px}
+#novoMsg{font-size:14px;color:var(--mute)}
+#novoMsg button{border:0;background:none;color:var(--acc);font-weight:600;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px}
+.gobar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;position:sticky;bottom:0;background:var(--bg,#fff);padding:10px 0;z-index:2}
+.btn.go{font-size:18px;min-height:54px}
+#out.flash{animation:fl 1s ease}
+@keyframes fl{0%{background:color-mix(in srgb,var(--acc) 18%,transparent)}100%{background:transparent}}
+#zRep p{margin:6px 0 0}
+#zRep .no{color:var(--mute)}
+.save{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.btn{min-height:46px;padding:10px 16px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:var(--acc-ink);font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--acc)}
+#saved{display:flex;flex-wrap:wrap;gap:8px}
+.sv{display:inline-flex;align-items:center;border:1px solid var(--rule);border-radius:22px;background:var(--field);overflow:hidden}
+.sv button{border:0;background:transparent;min-height:44px;padding:8px 12px;cursor:pointer;font-size:15px}
+.sv button+button{border-left:1px solid var(--rule);color:var(--mute);padding:8px 14px}
+#toast{font-size:14px;color:var(--mute);min-height:22px}
+details#extra{border:1px solid var(--rule);border-radius:12px;padding:0 14px;background:var(--bg)}
+details#extra[open]{padding-bottom:14px}
+details#extra summary{cursor:pointer;min-height:52px;padding:10px 0;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;font-weight:600;list-style:none}
+details#extra summary::-webkit-details-marker{display:none}
+details#extra summary::before{content:"+";display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-weight:700}
+details#extra[open] summary::before{content:"−"}
+details#extra summary small{flex-basis:100%;padding-left:34px;font-weight:500;color:var(--mute)}
+#extraBody{display:grid;gap:18px}
+#extraBody .chip span{min-height:40px;padding:6px 12px;font-size:14px}
+#krajevi{display:grid;gap:8px}
+#krajevi details{border:1px solid var(--rule);border-radius:12px;padding:0 12px}
+#krajevi summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+#krajevi summary small{font-weight:500;color:var(--mute)}
+#krajevi .seg{padding-bottom:12px}
+#krajevi .chip span{min-height:38px;padding:6px 11px;font-size:14px}
+#toast button{border:0;background:none;color:var(--acc);font-weight:600;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px}
+</style>
+<main>
+<div class="wrap">
+  <form id="frm" autocomplete="off">
+    <div class="topbar"><button type="button" class="btn ghost" id="novo">Nova pretraga — obriši sve</button><div id="novoMsg" aria-live="polite"></div></div>
+    <fieldset>
+      <legend>Zahtev kupca</legend>
+      <p class="hint">Nalepi poruku kupca, ili preskoči ovo i sam popuni polja ispod po onome što ti je kupac rekao.</p>
+      <textarea id="zahtev" rows="5" placeholder="Ovde nalepi „Profil željenog stana” koji je kupac poslao" aria-label="Zahtev kupca"></textarea>
+      <div class="tools"><button type="button" class="btn" id="popuni">Popuni formu iz zahteva</button><button type="button" class="btn ghost" id="obrisiZ">Obriši tekst</button></div>
+      <div id="zRep" aria-live="polite"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Šta tražiš</legend>
+      <div class="seg">
+        <label class="chip"><input type="radio" name="tip" id="tip-stan" value="stan" checked><span>Stan</span></label>
+        <label class="chip"><input type="radio" name="tip" id="tip-kuca" value="kuca"><span>Kuća</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Lokacija</legend>
+      <div class="seg" id="ops"></div>
+      <p class="hint">Može više opština. Kad izabereš opštinu, ispod možeš da je suziš na krajeve grada.</p>
+      <div id="krajevi"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Cena (€)</legend>
+      <div class="pair">
+        <label class="f">od<input id="cMin" type="number" inputmode="numeric" min="0" step="1000" placeholder="npr. 80000"></label>
+        <label class="f">do<input id="cMax" type="number" inputmode="numeric" min="0" step="1000" placeholder="npr. 150000"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Kvadratura (m²)</legend>
+      <div class="pair">
+        <label class="f">od<input id="kMin" type="number" inputmode="numeric" min="0" placeholder="npr. 45"></label>
+        <label class="f">do<input id="kMax" type="number" inputmode="numeric" min="0" placeholder="npr. 70"></label>
+      </div>
+    </fieldset>
+
+    <fieldset id="strukt">
+      <legend>Struktura</legend>
+      <div class="pair">
+        <label class="f">od<select id="sMin"></select></label>
+        <label class="f">do<select id="sMax"></select></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Oglašivač</legend>
+      <div class="seg" id="adv"></div>
+      <p class="hint">Ako ništa ne izabereš, dobijaš oglase svih oglašivača.</p>
+    </fieldset>
+
+    <details id="extra">
+      <summary>Dodatni filteri <small>za stanove: Halo oglasi i Nekretnine.rs</small></summary>
+      <div id="extraBody">
+        <div id="grpA"></div>
+        <fieldset>
+          <legend>Sprat</legend>
+          <div class="pair">
+            <label class="f">od<select id="fMin"></select></label>
+            <label class="f">do<select id="fMax"></select></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Mesečne režije (€)</legend>
+          <div class="pair">
+            <label class="f">min<input id="rMin" type="number" inputmode="numeric" min="0" placeholder="npr. 0"></label>
+            <label class="f">max<input id="rMax" type="number" inputmode="numeric" min="0" placeholder="npr. 100"></label>
+          </div>
+        </fieldset>
+        <div id="grpB"></div>
+        <p class="hint" id="exCount"></p>
+      </div>
+    </details>
+
+    <div class="gobar"><button type="button" class="btn go" id="trazi">Pretraži</button><button type="button" class="btn ghost" id="novo2">Nova pretraga</button></div>
+
+    <fieldset>
+      <legend>Sačuvane pretrage</legend>
+      <div class="save">
+        <input id="ime" type="text" placeholder="Ime pretrage, npr. kupac Marko" aria-label="Ime pretrage">
+        <button type="submit" class="btn">Sačuvaj</button>
+      </div>
+      <div id="saved"></div>
+      <div id="toast" aria-live="polite"></div>
+    </fieldset>
+  </form>
+
+  <style>
+  #out h2{font:700 28px/1.1 "Libre Caslon Text",Georgia,serif}
+  #sum{margin:6px 0 16px;color:var(--mute)}
+  .res{border-top:2px solid var(--ink);padding:14px 0 18px}
+  .res h3{font-size:19px;font-weight:700;margin-bottom:10px}
+  .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pl{display:grid;align-content:center;gap:2px;min-height:64px;padding:12px 14px;border-radius:10px;background:var(--acc);color:var(--acc-ink);text-decoration:none;font-weight:700;font-size:16px}
+  .pl small{font-weight:500;font-size:13px;opacity:.9}
+.res h4{font-size:14px;font-weight:600;color:var(--mute);margin:12px 0 8px}
+.links.kr{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.links.kr .pl{min-height:52px;font-size:15px}
+  .pl:active{transform:translateY(1px)}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  #copyBox{width:100%;min-height:140px;margin-top:10px;font:13px/1.4 ui-monospace,monospace;padding:10px;border:1px solid var(--rule);border-radius:10px;background:var(--field);display:none}
+  .notes{font-size:14px;color:var(--mute);border-top:1px solid var(--rule);margin-top:18px;padding-top:12px}
+  .notes p{margin:0 0 6px}
+  </style>
+  <section id="out" aria-live="polite">
+    <h2>Linkovi za pretragu</h2>
+    <p id="sum"></p>
+    <div id="res"></div>
+    <div class="tools">
+      <button type="button" class="btn ghost" id="copy">Kopiraj sve linkove</button>
+    </div>
+    <textarea id="copyBox" readonly aria-label="Svi linkovi"></textarea>
+    <div class="notes">
+      <p>Svaki link otvara pretragu na samom portalu. Aplikacija ništa ne preuzima sa sajtova.</p>
+      <p>Na 4zidi struktura radi samo kad je „od” i „do” ista. Na Nekretnine.rs struktura se zadaje kao ceo broj soba, pa je približna.</p>
+      <p>Dodatni filteri se u potpunosti primenjuju na Halo oglasima. Na Nekretnine.rs se prenose oni koje i taj sajt ima: novogradnja, izvorno stanje, uknjiženo, duplex, sprat, nije poslednji sprat, grejanje (CG, EG, gas, podno, toplotna pumpa) i terasa, lođa, lift, podrum, kamin, garaža, parking i bašta. Šta nije preneto piše na dugmetu. Na 4zidi i KupujemProdajem dodatne filtere za sada biraš na sajtu.</p>
+      <p>Oglašivač: na Halo oglasima radi svaka kombinacija, na 4zidi jedan oglašivač, a na KupujemProdajem i Nekretnine.rs samo „Vlasnik”.</p>
+      <p>Krajevi grada su isti kao u formi „Profil željenog stana”. Svaki portal dobija jedno dugme koje otvara sve izabrane krajeve i opštine zajedno. 4zida prima najviše 6 mesta odjednom, pa za više krajeva dobiješ više dugmadi koja zajedno pokrivaju sve izabrane krajeve. Nekretnine.rs ima krupnija naselja, pa piše ispod dugmeta koja su uzeta. Kad neki kraj portal nema ili nije povezan, to piše ispod dugmeta.</p>
+      <p>Ako je kod nekog linka napomena „lokaciju proveri na sajtu”, za tu opštinu nisam mogao da potvrdim tačan zapis lokacije na tom portalu.</p>
+    </div>
+  </section>
+</div>
+</main>
+
+<script>
+{
+const S=[['Garsonjera',.5],['Jednosoban',1],['Jednoiposoban',1.5],['Dvosoban',2],['Dvoiposoban',2.5],['Trosoban',3],['Troiposoban',3.5],['Četvorosoban',4],['Četvoroiposoban',4.5],['Petosoban i veći',5]];
+const HALO=[1,2,3,4,5,6,8,9,10,11];
+const Z4=['garsonjera','jednosoban','jednoiposoban','dvosoban','dvoiposoban','trosoban','troiposoban','cetvorosoban','cetvoroiposoban-i-vise','cetvoroiposoban-i-vise'];
+// id, naziv, Halo, 4zida, KP lokacija, Nekretnine.rs (d = deo grada, g = grad, u = nije potvrđeno)
+const O=[
+['beograd','Ceo Beograd','beograd','beograd',548,{g:'beograd'}],
+['barajevo','Barajevo','beograd-barajevo','barajevo-opstina-beograd',549,{d:'barajevo'}],
+['cukarica','Čukarica','beograd-cukarica','cukarica-opstina-beograd',582,{d:'cukarica-sve-podlokacije'}],
+['grocka','Grocka','beograd-grocka','grocka-opstina-beograd',613,{d:'grocka-sve-podlokacije',u:1}],
+['lazarevac','Lazarevac','beograd-lazarevac','lazarevac-opstina-beograd',632,{g:'lazarevac-grad-beograd',u:1}],
+['mladenovac','Mladenovac','beograd-mladenovac','mladenovac-opstina-beograd',667,{g:'mladenovac-grad-beograd',u:1}],
+['novi-beograd','Novi Beograd','beograd-novi-beograd','novi-beograd-beograd',691,{d:'novi-beograd-sve-podlokacije'}],
+['obrenovac','Obrenovac','beograd-obrenovac','obrenovac-opstina-beograd',764,{g:'obrenovac-grad-beograd'}],
+['palilula','Palilula','beograd-palilula','palilula-opstina-beograd',794,{d:'palilula-sve-podlokacije/deo-grada/palilula-palilula-sve-podlokacije',u:1}],
+['rakovica','Rakovica','beograd-rakovica','rakovica-opstina-beograd',838,{d:'rakovica-beograd-sve-podlokacije'}],
+['savski-venac','Savski venac','beograd-savski-venac','savski-venac-beograd',854,{d:'savski-venac-sve-podlokacije'}],
+['sopot','Sopot','beograd-sopot','sopot-opstina-beograd',886,{d:'sopot',u:1}],
+['stari-grad','Stari grad','beograd-stari-grad','stari-grad-opstina-beograd',907,{d:'stari-grad-sve-podlokacije'}],
+['surcin','Surčin','beograd-surcin','surcin-opstina-beograd',939,{d:'surcin'}],
+['vozdovac','Voždovac','beograd-vozdovac','vozdovac-opstina-beograd',951,{d:'vozdovac-sve-podlokacije'}],
+['vracar','Vračar','beograd-vracar','vracar-beograd',1006,{d:'vracar-sve-podlokacije'}],
+['zemun','Zemun','beograd-zemun','zemun-opstina-beograd',1030,{d:'zemun-sve-podlokacije'}],
+['zvezdara','Zvezdara','beograd-zvezdara','zvezdara-opstina-beograd',1078,{d:'zvezdara-sve-podlokacije'}]
+];
+// Oglašivač: id, naziv, Halo ID, 4zida
+const A=[['agencija','Agencija',387238,'agencija'],['vlasnik','Vlasnik',387237,'vlasnik'],['investitor','Investitor',387300,'investitor']];
+// Dodatni filteri (Halo oglasi): ključ, naslov, Halo parametar, opcije [ID, naziv]
+const X=[
+['tipo','Tip objekta','tip_objekta_id_l',[[387234,'Stara gradnja'],[387235,'Novogradnja']]],
+['stanje','Stanje objekta','stanje_objekta_id_l',[[260581,'Izvorno stanje'],[370347,'Renovirano'],[11950001,'Lux'],[370348,'Za renoviranje']]],
+['grejanje','Grejanje','grejanje_id_l',[[1542,'CG'],[1543,'EG'],[1544,'TA'],[1545,'Gas'],[1546,'Podno'],[1547,'Kaljeva peć'],[1550,'Toplotne pumpe'],[1548,'Norveški radijatori'],[1549,'Mermerni radijatori']]],
+['dodatno','Dodatno','dodatno_id_ls',[[12000001,'Odmah useljiv'],[12000004,'Uknjižen'],[12000025,'Nije poslednji sprat'],[12000027,'Nije stan u kući'],[12000026,'Povraćaj PDV-a'],[12000012,'Salonski'],[12000013,'Duplex'],[12000014,'Penthouse'],[12000018,'Može zamena'],[12000028,'Hitna prodaja'],[12000019,'Pod hipotekom'],[12000020,'Energetski pasoš'],[12000021,'Potkrovlje']]],
+['ostalo','Ostalo','ostalo_id_ls',[[12100001,'Terasa'],[12100018,'Francuski balkon'],[12100019,'Lođa'],[12100002,'Klima'],[12100007,'Lift'],[12100008,'Podrum'],[12100009,'Topla voda'],[12100010,'Telefon'],[12100011,'KATV'],[12100012,'Internet'],[12100013,'Interfon'],[12100014,'Video nadzor'],[12100015,'Kamin'],[12100016,'Garaža'],[12100017,'Parking'],[12100031,'Sa baštom']]]
+];
+// Sprat na Halo oglasima: naziv, [od, do] u njihovom rasporedu
+const F=[['Suteren (SUT)',[1,1]],['Polusuteren (PSUT)',[2,2]],['Prizemlje (PR, NPR)',[3,8]],['Visoko prizemlje (VPR)',[9,10]]];
+for(let n=1;n<=30;n++)F.push([n+'. sprat',[10+n,10+n]]);
+
+const KR={"cukarica":[["Banovo brdo"],["Golf"],["Sunčana padina"],["Košutnjak"],["Repište"],["Čukarička padina"],["Filmski grad"],["Cerak"],["Cerak vinogradi"],["Centar"],["Vodovodska"],["Ada Ciganlija"],["Trgovačka"],["Bele vode"],["Žarkovo"],["Julino brdo"],["Železnik"],["Rupčine"],["Novi Železnik"],["Careva Ćuprija"],["Makiš"],["Ibarska magistrala"],["Sremčica"],["Orlovača"],["Velika Moštanica"],["Rucka"],["Umka"],["Rušanj"],["Ostružnica"],["Pećani"]],"novi-beograd":[["Ušće"],["Blok 16 (TC Ušće)"],["Sava centar"],["Blok 18 (Staro sajmište)"],["Blok 17"],["Blok 15"],["Blok 13"],["Blok 14"],["Blok 19a"],["Blok 21"],["Hotel Jugoslavija"],["Blok 22"],["Blok 20"],["Blok 23"],["Blok 30 (B92)"],["Blok 24 (Super Vero)"],["Blok 26"],["Blok 28"],["Blok 29"],["Blok 31"],["Blok 32","blok-32-crkva-svetog-dimitrija"],["Blok 33"],["Blok 34 (Carina)","blok-34-carina-studentski-grad"],["Blok 1"],["Blok 2"],["Blok 3"],["Blok 4","blok-4-politehnicka-akademija"],["Blok 5"],["Blok 6"],["Blok 7"],["Blok 8"],["Blok 8a"],["Blok 9"],["Blok 9a"],["Blok 9b"],["Blok 10"],["Blok 11"],["Blok 11a"],["Blok 11b"],["Blok 45 (TC Enjub)"],["Blok 44 (TC Piramida)"],["Blok 43"],["Blok 42"],["Blok 41 (Expo centar)"],["Blok 41a (GTC)"],["Blok 40"],["Blok 39","blok-39-fakultet-dramskih-umetnosti"],["Blok 38"],["Blok 37"],["Blok 37a"],["Blok 35 (SC 11. april)"],["Arena"],["Blok 61"],["Blok 62"],["Blok 63"],["Blok 64"],["Blok 65"],["Blok 66"],["Blok 66a"],["Blok 67 (Belvil)"],["Blok 67a (A blok)"],["Blok 68"],["Blok 69"],["Blok 70 (kineski trž. centar)","blok-70-kineski-trzni-centar"],["Blok 70a"],["Blok 71"],["Blok 72"],["Blok 49"],["Blok 53 (Kvantaš)"],["Blok 58"],["Blok 60"],["Fontana"],["Dr Ivana Ribara"],["YUBC"],["Hotel Hyatt"],["Ada Međica"],["Tošin bunar"],["Savski nasip"],["Trešnjinog cveta"],["Stari Merkator"],["Novi Merkator"],["Stara Bežanija"],["Bežanijska kosa 1"],["Bežanijska kosa 2"],["Bežanijska kosa 3"],["Ledine"]],"palilula":[["Tašmajdan"],["Palilulska pijaca"],["Botanička bašta"],["Dalmatinska"],["Ruzveltova"],["Hadžipopovac"],["Hala Pionir"],["Cvijićeva"],["Centar"],["Profesorska kolonija"],["Zira"],["Bogoslovija"],["Viline vode"],["Poštanska štedionica"],["27. marta"],["Mašinski fakultet"],["Bulevar despota Stefana"],["Pančevački most"],["Karaburma"],["Višnjička Banja"],["Lešće"],["Ćalije"],["Rospi ćuprija"],["Krnjača"],["Dunavski venac"],["Višnjičko polje"],["Zrenjaninski put"],["Višnjica"],["Besni Fok"],["Kotež"],["Mika Alas"],["Kožara"],["Ovča"],["Slanci"],["Padinska skela"],["Kovilovo"],["Veliko selo"],["Ada Huja"],["Bela stena"],["Borča"],["Borča Greda"],["Pančevački put"],["Jabučki Rit"]],"rakovica":[["Kanarevo brdo"],["Petlovo brdo"],["Skojevsko naselje"],["Novo Skojevsko naselje"],["Miljakovac I","miljakovac",1],["Miljakovac II","miljakovac",1],["Centar"],["Miljakovac III","miljakovac",1],["Vidikovac"],["Vidikovačka padina"],["Vidikovački venac"],["Labudovo brdo"],["Stari Košutnjak"],["Rakovica (mesto)"],["Kijevo"],["Ibarska magistrala"],["Kneževac"],["Resnik"]],"savski-venac":[["Zeleni venac"],["Balkanska"],["Karađorđeva"],["Beograđanka"],["Nemanjina"],["Sarajevska"],["Bara Venecija"],["Kneza Miloša"],["Palata pravde"],["Brankova"],["Prokop"],["Mostarska petlja"],["Autokomanda"],["Savski trg - Pristanište"],["Centar"],["Beograd na vodi"],["Ekonomski fakultet"],["Klinički centar"],["Resavska"],["Svetozara Markovića"],["Sajam"],["VMA"],["Gavrila Principa"],["Humska"],["Višegradska"],["Senjak"],["Dedinje"],["Topčider"],["Kraljice Natalije"],["Stadion Crvene zvezde"],["Stadion Partizana"],["Lisičji potok"]],"stari-grad":[["Trg Republike"],["Knez Mihailova"],["Kalemegdan"],["Studentski trg"],["Zeleni venac"],["Obilićev venac"],["Kosančićev venac"],["Topličin venac"],["Gundulićev venac"],["Andrićev venac"],["Kopitareva gradina"],["25. maj"],["Terazije"],["Trg Nikole Pašića"],["Cara Dušana"],["Centar"],["Skadarlija"],["Dorćol"],["Balkanska"],["Politika"],["Francuska"],["Kralja Petra"],["Kralja Milana"],["Dunavski kej"],["K-District"],["London"],["Atelje 212"],["Skupština"],["Dom omladine"],["Takovska"],["Bajlonijeva pijaca"],["Savamala"]],"vozdovac":[["Vojislava Ilića"],["Gospodara Vučića"],["Franš"],["Jove Ilića"],["Autokomanda"],["Bulevar oslobođenja"],["Činovnička kolonija"],["FON - Bilećka"],["Hotel M"],["Saobraćajni fakultet"],["Bioskop Voždovac"],["Voždovačka crkva"],["Vojvode Stepe"],["Braće Jerković"],["Lekino brdo"],["Pašino brdo"],["Marinkova bara"],["Zaplanjska"],["Vitanovačka"],["Trošarina"],["Šumice"],["Dušanovac"],["Darvinova pošta"],["Kumodraška"],["Banjica"],["Centar"],["Naselje Stepa Stepanović"],["Medaković 1"],["Medaković 2"],["Medaković 3"],["TC Stadion"],["Siva stena"],["Farmaceutski fakultet"],["Vojvode Vlahovića"],["Torlak"],["Medaković padina"],["Konjarnik"],["Ustanička"],["Kumodraž"],["Kumodraž selo"],["Jajinci"],["Mitrovo Brdo"],["Gaj"],["Pinosava"],["Šuplja stena"],["Rakovica selo"],["Bubanj potok"],["Avala"],["Zuce"],["Mala Utrina"],["Beli potok"],["Stepin lug"],["Prnjavor"],["Ripanj"]],"vracar":[["Slavija"],["Karađorđev park"],["Kralja Milana"],["Cvetni trg"],["Hram svetog Save"],["Neimar"],["Bulevar kralja Aleksandra"],["Pravni fakultet"],["Resavska"],["Krunska"],["Krunski venac"],["Kneza Miloša"],["Južni bulevar"],["Centar"],["Gospodara Vučića"],["Kalenić pijaca"],["Svetozara Markovića"],["Maksima Gorkog"],["Beogradska"],["Bulevar oslobođenja"],["Čubura"],["Crveni krst"],["SC Vračar"],["Savinac"],["Gradić Pejton"]],"zemun":[["Glavna",0],["Karađorđev trg"],["Muhar"],["Gardoš"],["Gornji grad"],["Kej"],["Retenzija"],["Donji grad"],["Centar"],["Save Kovačevića"],["Grmovac"],["Marija Bursać"],["Prvomajska"],["Novi grad"],["Zemunske kapije"],["Jelovac"],["Mala pruga"],["Meandri"],["Pregrevica"],["Tošin bunar"],["Lido"],["Kalvarija"],["Šangaj"],["Cara Dušana"],["Ćukovac"],["Dobanovačka"],["Zemun Bačka"],["Zelena avenija"],["Galenika"],["Plavi horizonti"],["Železnička kolonija"],["Autoput za Novi Sad"],["Naselje Sveti Sava"],["Kolonija Zmaj"],["Bački Ilovik"],["Sutjeska"],["Zemun polje"],["Vojni put"],["Batajnički drum"],["Batajnica"],["Autoput za Zagreb"],["Busije"],["Altina"],["Goveđi brod"],["Ugrinovci"],["Ugrinovačka"],["13. maj"],["Kamendin"]],"zvezdara":[["Konjarnik"],["Ustanička"],["Bulevar kralja Aleksandra"],["Dimitrija Tucovića"],["Cvetkova pijaca"],["Đeram pijaca"],["Crveni krst"],["Vukov Spomenik"],["Zeleno brdo"],["Slavujev venac"],["Novo groblje"],["Gradska bolnica"],["Denkova bašta"],["Lion"],["Olimp"],["Rudo"],["Bulbulder"],["Kluz"],["Severni bulevar"],["Učiteljsko naselje"],["Lipov lad"],["Depo"],["Smederevski put"],["Medaković 3"],["Zvezdarska padina"],["Zvezdara 2"],["Zvezdara 3"],["Zvezdarska šuma"],["Mirijevo (staro)","mirijevo",1],["Mirijevo I","mirijevo",1],["Mirijevo II","mirijevo",1],["Mirijevo III","mirijevo",1],["Mirijevo IV","mirijevo",1],["Cvetanova ćuprija"],["Veliki Mokri Lug"],["Mali Mokri Lug"],["Vojvode Vlahovića"]],"barajevo":[["Vranić"],["Karaula"],["Trebež"],["Beljina"],["Nenadovac"],["Lisović"],["Šiljakovac"],["Srednji kraj"],["Dubrave"],["Vitkovica"],["Boždarevac"],["Baćevac"],["Stara Lipovica"],["Manić"],["Lipovica"],["Glumčevo brdo"],["Meljak"],["Guncati"],["Dražanovac"],["Suva šuma"],["Bela reka"],["Lipovička šuma"],["Arnajevo"],["Gaj"],["Taraiš"],["Barajevo (mesto)"],["Ravni gaj"],["Rašića kraj"],["Veliki Borak"],["Pajšuma"],["Rožanci"],["Ibarska magistrala"]],"grocka":[["Boleč"],["Umčari"],["Plavinci"],["Smederevski put"],["Ritopek"],["Leštane"],["Grocka (mesto)"],["Kamendol"],["Begaljica"],["Zaklopača"],["Vinča"],["Živkovac"],["Kaluđerica"],["Pudarci"],["Dražanj"],["Brestovik"],["Radmilovac"],["Vrčin"]],"lazarevac":[["Ćelije"],["Bistrica"],["Burovo"],["Zeoke"],["Strmovo"],["Leskovac"],["Arapovac"],["Baroševac"],["Sokolovo"],["Junkovac"],["Brajkovac"],["Medoševac"],["Lukavica"],["Kruševica"],["Dudovica"],["Šušnjar"],["Županjac"],["Prkosava"],["Mali Crljeni"],["Lazarevac (mesto)"],["Mirosaljci"],["Stubica"],["Trbušnica"],["Petka"],["Barzilovica"],["Čibutkovica"],["Cvetovac"],["Rudovci"],["Šopić"],["Veliki Crljeni"],["Dren"],["Vrbovno"],["Stepojevac"],["Vreoci"]],"mladenovac":[["Crkvine"],["Rabrovac"],["Senaja"],["Jagnjilo"],["Pružatovac"],["Šepšin"],["Koraćica"],["Velika Krsna"],["Međulužje"],["Selters Banja"],["Beluće"],["Mladenovac (mesto)"],["Granice"],["Mladenovac selo"],["Vlaška"],["Rajkovac"],["Kovačevac"],["Dubona"],["Mala Vrbica"],["Amerić"],["Markovac"],["Velika Ivanča"],["Kosmaj"]],"obrenovac":[["Krtinska"],["Draževac"],["Zvečka"],["Jasenak"],["Baljevac"],["Skela"],["Zabrežje"],["Orašac"],["Brović"],["Mala Moštanica"],["Dren"],["Grabovac"],["Obrenovac (mesto)"],["Piroman"],["Stubline"],["Ratari"],["Urovci"],["Veliko polje"],["Belo Polje"],["Rvati"],["Trstenica"],["Poljane"],["Vukićevica"],["Ušće"],["Ljubinić"],["Konatice"],["Brgulice"],["Barič"],["Mislođin"]],"sopot":[["Ralja"],["Sopot (mesto)"],["Đurinci"],["Drlupa"],["Stojnik"],["Rogača"],["Popović"],["Ropočevo"],["Sibnica"],["Parcani"],["Mala Ivanča"],["Avala"],["Nemenikuće"],["Guberevac"],["Mali Požarevac"],["Slatina"],["Kosmaj"],["Babe"],["Dučina"],["Mali Popović"]],"surcin":[["Ledine"],["Radiofar"],["Dobanovci"],["Surčin (mesto)"],["Bečmen"],["Novi Surčin",0],["Petrovčić"],["Jakovo"],["Boljevci"],["Progar"]]};
+// 4zida: 1 = naziv kraja kao slug, tekst = njihov naziv, [naziv, napomena] = približno; @ = vode ga pod drugom opštinom. KupujemProdajem: ID lokacije, 0 = nema ga
+const Z4K={"cukarica":[1,"golf-naselje",1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1],"novi-beograd":[1,"blok-16",1,"staro-sajmiste",1,1,1,1,1,1,"hotel-yu",1,0,1,"blok-30","blok-24",1,1,1,"blok-31-opstina",1,"blok-33-geneks","blok-34-studentski-grad","blok-1-fontana",1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,"blok-45",1,1,1,"blok-41","blok-41a",1,1,1,1,1,1,"blok-25-arena",1,1,1,1,1,1,1,"blok-67-belville","a-blok-blok-67a",1,1,"blok-70",1,1,1,1,1,1,1,"blok-1-fontana","dr-ivan-ribar","blok-12-yubc",0,1,1,1,1,"blok-11c-stari-merkator",1,1,1,1,1,1],"palilula":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"rakovica":[1,1,1,1,["miljakovac","ceo Miljakovac"],["miljakovac","ceo Miljakovac"],1,["miljakovac","ceo Miljakovac"],1,1,1,1,1,0,1,0,1,1],"savski-venac":[1,1,1,1,1,1,1,1,1,1,1,1,["@autokomanda-vozdovac-opstina-beograd","pod Voždovcem"],"savski-trg",1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"stari-grad":[1,1,1,1,["@zeleni-venac-savski-venac-beograd","pod Savskim vencem"],1,1,1,1,1,1,1,1,1,1,"beograd-centar",1,1,["@balkanska-savski-venac-beograd","pod Savskim vencem"],1,1,1,1,1,"kdistrict",1,1,1,1,1,1,1],"vozdovac":[1,1,1,1,1,1,1,"fon",1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,"stepa-stepanovic",["medakovic","Medaković"],1,1,1,1,1,"vojvode-vlahovica-vozdovac",1,1,"konjarnik-vozdovacki-deo",1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1],"vracar":[1,1,1,1,1,1,1,"pravni-fakultet-vracar",1,1,1,["@kneza-milosa-savski-venac-beograd","pod Savskim vencem"],1,1,1,"kalenic",1,1,1,["@bulevar-oslobodjenja-vozdovac-opstina-beograd","pod Voždovcem"],1,"crveni-krst-vracar","sportski-centar-vracar-sc-vracar",1,1],"zemun":[0,1,1,1,1,"zemunski-kej",1,1,1,"sava-kovacevic",1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"zvezdara":[1,["@ustanicka-vozdovac-opstina-beograd","pod Voždovcem"],1,1,1,1,"crveni-krst-zvezdara",1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,["padina","Padina"],1,1,1,["mirijevo","ceo Mirijevo"],["mirijevo","ceo Mirijevo"],["mirijevo","ceo Mirijevo"],["mirijevo","ceo Mirijevo"],["mirijevo","ceo Mirijevo"],1,1,1,"vojvode-vlahovica-zvezdara"],"barajevo":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0],"grocka":[1,0,0,0,1,1,1,0,0,0,1,0,1,0,0,0,0,1],"lazarevac":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,1,0,0,0,0],"mladenovac":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1],"obrenovac":[0,0,0,0,0,0,0,0,0,0,0,0,"obrenovac",0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"sopot":[1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0],"surcin":[1,1,1,1,1,0,0,1,1,0]};
+const KPK={"cukarica":[584,592,606,595,601,590,591,588,589,587,610,583,607,585,611,594,612,603,597,586,596,593,605,598,609,602,608,604,599,600],"novi-beograd":[762,0,756,698,0,0,0,0,699,701,751,702,0,703,709,704,705,706,707,0,710,711,712,0,700,708,718,727,730,0,0,0,0,747,0,0,697,0,0,725,724,723,722,720,721,719,717,716,714,715,713,693,732,733,734,735,736,737,738,739,740,741,742,743,744,745,746,726,728,729,731,749,748,763,750,692,760,757,761,759,753,758,694,695,696,752],"palilula":[830,822,802,807,828,809,810,806,805,826,836,799,832,825,795,818,803,823,812,834,817,804,827,816,808,835,837,833,798,813,819,815,820,829,821,814,831,796,797,800,801,824,811],"rakovica":[841,847,849,846,845,845,839,845,851,852,853,844,850,0,842,840,843,848],"savski-venac":[885,855,865,858,871,876,856,867,872,859,873,870,0,877,860,857,862,866,874,881,875,884,863,864,883,878,861,882,868,879,880,869],"stari-grad":[937,921,920,932,938,927,923,935,918,909,922,908,934,936,912,913,930,915,0,928,917,925,924,916,919,926,910,931,914,933,911,929],"vozdovac":[1000,968,966,971,952,959,961,965,969,990,956,1003,1001,957,976,985,978,1004,999,997,993,963,962,973,954,960,984,979,980,981,995,991,964,1002,996,982,972,998,974,975,970,983,967,986,994,988,958,953,1005,977,955,992,987,989],"vracar":[1028,1018,1019,1012,1015,1023,1008,1024,1025,1020,1021,0,1016,1009,1013,1017,1029,1022,1007,0,1011,1010,1027,1026,1014],"zemun":[0,1052,1059,1045,1046,1053,1065,1043,1040,1067,1048,1057,1064,1061,1077,1049,1056,1058,1063,1069,1055,1050,1066,1039,1041,1042,1075,1073,1044,1062,1074,1033,1060,1054,1035,1068,1076,1072,1037,1036,1034,1038,1032,1047,1071,1070,1031,1051],"zvezdara":[1090,0,1080,1086,1083,1087,1081,1105,1106,1100,1096,1088,1084,1091,1097,1098,1079,1089,1099,1102,1092,1085,1101,1094,1109,1107,1108,1110,1095,1095,1095,1095,1095,1082,1103,1093,1104],"barajevo":[581,562,578,554,568,565,573,574,557,580,555,551,575,566,563,559,567,560,556,576,553,564,550,558,577,552,571,570,579,569,572,561],"grocka":[615,627,622,626,625,621,618,620,614,630,628,631,619,623,617,616,624,629],"lazarevac":[639,636,638,665,658,647,633,634,655,644,637,650,648,645,643,660,666,653,649,646,651,659,661,652,635,640,641,654,656,662,642,663,657,664],"mladenovac":[670,683,686,673,682,687,674,689,679,685,669,680,672,681,690,684,676,671,677,668,678,688,675],"obrenovac":[775,770,793,773,765,785,792,780,769,777,771,772,779,781,786,783,788,790,767,784,787,782,791,789,776,774,768,766,778],"sopot":[900,905,889,890,906,901,899,902,903,898,894,887,897,892,896,904,893,888,891,895],"surcin":[945,948,942,950,940,0,946,943,941,947]};
+const HK={"cukarica":[534287,534288,534290,534289,534466,53031,53743,534212,534213,56357,347870,538101,538225,534465,534468,54585,534175,534467,538102,538103,55615,538003,534470,56400,58713,57340,58612,57384,56447,56581],"novi-beograd":[537333,539057,52154,52153,539058,539056,539054,539055,52155,52157,321814,52158,539059,52159,52167,52160,537326,52163,52164,539060,52169,52170,52171,539045,52156,52166,52177,52184,539011,539046,539047,539048,539049,52205,539050,539051,539009,539052,539053,52182,52180,321874,537327,52178,52179,535716,345509,52176,52174,52175,321844,52161,52186,52187,52188,52190,52191,537329,537330,52192,537331,52193,537332,52195,52196,59359,59360,539010,321904,537328,52185,52148,53482,52152,54310,51648,58447,537334,538990,58067,52168,535592,535589,535590,535591,55297],"palilula":[58352,346982,52308,538174,538231,54308,538104,346985,56358,56947,538995,52240,58822,346986,346984,346980,346983,56515,534724,534906,534905,534760,57320,534654,53662,538106,538004,534908,539012,54978,55896,537335,534802,57841,534688,55007,58768,51647,51976,534800,538105,538005,539017],"rakovica":[54677,56627,57817,56306,531122,531122,56359,531122,531079,531259,539021,55238,534416,539044,531257,538232,531258,531045],"savski-venac":[538996,347251,347252,538172,347241,347250,51898,347248,56489,347244,56951,56051,539065,57503,56360,538263,347247,54793,347240,347239,57405,347249,347245,347243,347246,321784,53106,58416,347242,58002,538997,55403],"stari-grad":[58482,54817,54618,58198,59215,347630,54936,58426,531372,51698,54902,531369,58376,58481,347634,52684,57809,531368,539061,347632,347631,347626,347628,531371,538992,55487,347629,57836,347627,347633,531370,57488],"vozdovac":[535196,539023,345986,345991,51721,345983,539022,345988,345989,345985,345987,345982,58956,535106,55298,539025,55769,345984,345990,58528,535197,53699,345981,345992,535105,537336,538107,535199,535200,535201,538998,57803,345994,538175,539028,535202,535203,535195,535036,539024,535035,539000,53761,56659,58244,57114,52496,538999,59321,539001,52001,539027,539026,535198],"vracar":[57869,54695,539029,53061,54331,56176,321934,346532,539030,346533,539003,539063,346530,539002,538173,54620,539032,538179,346534,539062,53022,53009,346531,539031,54175],"zemun":[0,530950,56091,53777,54075,54738,57245,53430,59233,57490,539036,55764,346894,56243,538993,54527,55649,55808,538000,539004,55354,54645,539037,346893,53037,539035,59234,538991,53769,56696,59222,538007,537337,54859,51765,58274,59235,58948,538001,530948,538002,539034,51691,54134,530949,346892,539033,54651],"zvezdara":[538276,539064,52564,346673,53060,53133,539005,59098,59219,57876,537339,54191,535483,55365,56348,535484,52561,54814,346675,535485,55383,53128,538277,59363,346671,59345,539006,59346,531542,531542,531542,531542,531542,53057,58738,55690,59364],"barajevo":[528366,528347,528362,528341,528353,528350,528363,528358,528344,528365,528342,528339,528359,528351,528348,528345,528352,528346,528343,528360,528340,528349,528338,538994,528361,528337,528356,528355,528364,528354,528357,538006],"grocka":[530380,530390,530386,538986,530389,530385,530378,530384,530379,530393,530391,530394,530383,530387,530382,530381,530388,530392],"lazarevac":[526445,526440,526442,526468,526460,526450,526437,526438,526458,526448,526441,526453,526451,526449,526447,526463,526469,526456,526452,526436,526454,526461,526464,526455,526439,526444,526443,526457,526462,526465,526446,526466,526459,526467],"mladenovac":[525620,525631,525634,525623,525630,525635,525624,525637,525628,525633,525619,525617,525622,525629,525638,525632,525625,525621,525626,525618,525627,525636,59362],"obrenovac":[529404,529399,529421,529402,529394,529413,529420,529408,529398,529406,529400,529401,529393,529409,529414,529411,529416,529418,529396,529412,529415,529410,529419,529417,529405,529403,529397,529395,529407],"sopot":[527602,527588,527593,527591,527607,527603,527601,527604,527605,527600,527596,527589,527599,527594,527598,527606,527595,527590,527592,527597],"surcin":[538989,525215,525210,525207,525208,0,525213,525211,525209,525214]};
+// Halo: ID opštine (za pretragu više mesta odjednom)
+const HZ={beograd:35112,cukarica:40381,'novi-beograd':40574,palilula:40761,rakovica:40769,'savski-venac':40772,'stari-grad':40776,vozdovac:40783,vracar:40784,zemun:40787,zvezdara:40788,surcin:525206,mladenovac:525616,lazarevac:526435,sopot:527587,barajevo:528336,obrenovac:529392,grocka:530377};
+// Nekretnine.rs: ID opštine (idMZona) i naselja (idQuartiere)
+const NZ={cukarica:29,zvezdara:36,vozdovac:20,surcin:17,'stari-grad':2,sopot:30,'savski-venac':7,rakovica:34,palilula:9,obrenovac:25,zemun:23,vracar:39,'novi-beograd':35,mladenovac:14,lazarevac:5,grocka:10,barajevo:26};
+const NQN={293:'Banovo Brdo',270:'Golf naselje - Košutnjak',358:'Ada Ciganlija',339:'Bele Vode',128:'Cerak - Filmski Grad',342:'Čukarička padina',330:'Julino brdo',327:'Makiš',309:'Sremčica - Rušanj',298:'Velika Moštanica - Ostružnica - Umka',353:'Žarkovo',274:'Železnik - Novi Železnik'};
+const NQ={cukarica:[293,270,270,270,353,342,128,128,128,293,342,358,353,339,353,330,274,339,274,293,327,309,309,339,298,298,298,309,298,298]};
+const TRL={'č':'c','ć':'c','š':'s','ž':'z','đ':'dj','Č':'c','Ć':'c','Š':'s','Ž':'z','Đ':'dj'};
+const slug=t=>t.replace(/[čćšžđČĆŠŽĐ]/g,c=>TRL[c]).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const krSlug=k=>k.length===1?slug(k[0]):k[1];
+const $=i=>document.getElementById(i);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='pretraga-oglasa.v1';
+const chip=(id,label,type='checkbox',name='')=>`<label class="chip"><input type="${type}" id="${id}"${name?` name="${name}"`:''}><span>${esc(label)}</span></label>`;
+
+$('ops').innerHTML=O.map(o=>chip('op-'+o[0],o[1])).join('');
+$('adv').innerHTML=A.map(a=>chip('ad-'+a[0],a[1])).join('');
+const grp=g=>`<fieldset><legend>${g[1]}</legend><div class="seg">`+g[3].map(o=>chip(`x-${g[0]}-${o[0]}`,o[1])).join('')+'</div></fieldset>';
+$('grpA').innerHTML='<div style="display:grid;gap:18px">'+X.slice(0,3).map(grp).join('')+'</div>';
+$('grpB').innerHTML='<div style="display:grid;gap:18px">'+X.slice(3).map(grp).join('')+'</div>';
+const opt='<option value="">bilo koja</option>'+S.map((s,i)=>`<option value="${i}">${s[1]===5?'5+':s[1].toFixed(1)} · ${s[0].toLowerCase()}</option>`).join('');
+$('sMin').innerHTML=opt;$('sMax').innerHTML=opt;
+const fopt='<option value="">bilo koji</option>'+F.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');
+$('fMin').innerHTML=fopt;$('fMax').innerHTML=fopt;
+
+let krKey='';
+function drawKr(force){
+  const sel=O.filter(o=>o[0]!=='beograd'&&$('op-'+o[0]).checked).map(o=>o[0]),key=sel.join(',');
+  if(!force&&key===krKey)return;
+  const keep={};document.querySelectorAll('#krajevi input:checked').forEach(i=>keep[i.id]=1);
+  const open={};document.querySelectorAll('#krajevi details[open]').forEach(d=>open[d.dataset.op]=1);
+  krKey=key;
+  $('krajevi').innerHTML=sel.map(op=>{const o=O.find(x=>x[0]===op);return `<details data-op="${op}"${open[op]?' open':''}><summary>Krajevi: ${esc(o[1])} <small id="krn-${op}"></small></summary><div class="seg">`+KR[op].map((k,i)=>chip(`kr-${op}-${i}`,k[0])).join('')+'</div></details>'}).join('');
+  Object.keys(keep).forEach(id=>{if($(id))$(id).checked=true});
+}
+function num(id){const v=$(id).value.trim();return v===''?'':Math.max(0,Math.round(+v))}
+function pair(a,b){const r=[num(a),num(b)];if(r[0]!==''&&r[1]!==''&&r[0]>r[1])r.reverse();return r}
+function sel(a,b){const r=[$(a).value,$(b).value];if(r[0]!==''&&r[1]!==''&&+r[0]>+r[1])r.reverse();return r}
+function read(){
+  const ex={};X.forEach(g=>ex[g[0]]=g[3].filter(o=>$(`x-${g[0]}-${o[0]}`).checked).map(o=>o[0]));
+  return{tip:$('tip-kuca').checked?'kuca':'stan',ops:O.filter(o=>$('op-'+o[0]).checked).map(o=>o[0]),
+    c:pair('cMin','cMax'),k:pair('kMin','kMax'),s:sel('sMin','sMax'),
+    adv:A.filter(a=>$('ad-'+a[0]).checked).map(a=>a[0]),ex,fl:sel('fMin','fMax'),rz:pair('rMin','rMax'),
+    kr:Object.fromEntries(Object.keys(KR).filter(op=>$('op-'+op)?.checked).map(op=>[op,KR[op].filter((k,i)=>$(`kr-${op}-${i}`)?.checked).map(k=>k[0])]).filter(e=>e[1].length))};
+}
+function write(st){
+  $('tip-kuca').checked=st.tip==='kuca';$('tip-stan').checked=st.tip!=='kuca';
+  O.forEach(o=>$('op-'+o[0]).checked=(st.ops||[]).includes(o[0]));
+  drawKr(true);
+  Object.entries(st.kr||{}).forEach(([op,names])=>KR[op]?.forEach((k,i)=>{if(names.includes(k[0])&&$(`kr-${op}-${i}`))$(`kr-${op}-${i}`).checked=true}));
+  const adv=st.adv||(st.vl?['vlasnik']:[]);
+  A.forEach(a=>$('ad-'+a[0]).checked=adv.includes(a[0]));
+  X.forEach(g=>g[3].forEach(o=>$(`x-${g[0]}-${o[0]}`).checked=(st.ex?.[g[0]]||[]).includes(o[0])));
+  [['cMin',st.c?.[0]],['cMax',st.c?.[1]],['kMin',st.k?.[0]],['kMax',st.k?.[1]],['sMin',st.s?.[0]],['sMax',st.s?.[1]],['fMin',st.fl?.[0]],['fMax',st.fl?.[1]],['rMin',st.rz?.[0]],['rMax',st.rz?.[1]]].forEach(([i,v])=>$(i).value=v??'');
+}
+function qs(p){const q=new URLSearchParams();Object.entries(p).forEach(([a,b])=>{if(b!==''&&b!=null)q.set(a,b)});const t=q.toString();return t?'?'+t:''}
+const advAll=st=>st.adv.length===0||st.adv.length===A.length;
+const exCount=st=>st.tip!=='stan'?0:X.reduce((n,g)=>n+st.ex[g[0]].length,0)+(st.fl[0]!==''||st.fl[1]!==''?1:0)+(st.rz[0]!==''||st.rz[1]!==''?1:0);
+const onlyNovo=st=>st.ex.tipo.length===1&&st.ex.tipo[0]===387235;
+
+function halo(o,st,kraj,ids){
+  const stan=st.tip==='stan',[a,b]=st.s,p={};
+  if(st.c[0]!==''||st.c[1]!==''){p.cena_d_from=st.c[0];p.cena_d_to=st.c[1];p.cena_d_unit=4}
+  if(st.k[0]!==''||st.k[1]!==''){p.kvadratura_d_from=st.k[0];p.kvadratura_d_to=st.k[1];p.kvadratura_d_unit=1}
+  if(stan&&a!=='')p.broj_soba_order_i_from=HALO[a];
+  if(stan&&b!==''&&+b<9)p.broj_soba_order_i_to=HALO[+b+1]-1;
+  if(!advAll(st))p.oglasivac_nekretnine_id_l=A.filter(x=>st.adv.includes(x[0])).map(x=>x[2]).join(',');
+  if(stan){
+    X.forEach(g=>{if(st.ex[g[0]].length)p[g[2]]=st.ex[g[0]].join(',')});
+    if(st.fl[0]!=='')p.sprat_order_i_from=F[st.fl[0]][1][0];
+    if(st.fl[1]!=='')p.sprat_order_i_to=F[st.fl[1]][1][1];
+    if(st.rz[0]!==''||st.rz[1]!==''){p.mesecne_rezije_d_from=st.rz[0];p.mesecne_rezije_d_to=st.rz[1];p.mesecne_rezije_d_unit=4}
+  }
+  if(ids)return{u:`https://www.halooglasi.com/nekretnine/${stan?'prodaja-stanova':'prodaja-kuca'}`+qs({'grad_id_l-lokacija_id_l-mikrolokacija_id_l':ids.join(','),...p}),n:[]};
+  return{u:`https://www.halooglasi.com/nekretnine/${stan?'prodaja-stanova':'prodaja-kuca'}/${o[2]}${kraj?'-'+kraj:''}`+qs(p),n:[]};
+}
+function zida(o,st,loc,more){
+  const stan=st.tip==='stan',[a,b]=st.s,seg=[stan?'prodaja-stanova':'prodaja-kuca',loc||o[3]],n=[];
+  if(stan&&(a!==''||b!=='')){if(a!==''&&b!==''&&Z4[a]===Z4[b])seg.push(Z4[a]);else n.push('strukturu izaberi na sajtu')}
+  if(!advAll(st)){if(st.adv.length===1)seg.push(A.find(x=>x[0]===st.adv[0])[3]);else n.push('oglašivača izaberi na sajtu')}
+  const p={skuplje_od:st.c[0],jeftinije_od:st.c[1],vece_od:st.k[0]===''?'':st.k[0]+'m2',manje_od:st.k[1]===''?'':st.k[1]+'m2',sortiranje:'najnoviji'};
+  if(exCount(st))n.push('dodatne filtere izaberi na sajtu');
+  let q=qs(p);(more||[]).forEach(m=>q+=(q?'&':'?')+'mesto='+encodeURIComponent(m));
+  return{u:'https://www.4zida.rs/'+seg.join('/')+q,n};
+}
+function kp(o,st,loc){
+  const stan=st.tip==='stan',[a,b]=st.s,n=[],p={categoryId:2821,groupId:stan?2822:2823,realEstateLocation:loc||o[4],currency:'eur',priceFrom:st.c[0],priceTo:st.c[1],realEstateAreaFrom:st.k[0],realEstateAreaTo:st.k[1]};
+  if(stan&&(a!==''||b!=='')){const r=[];for(let i=a===''?0:+a;i<=(b===''?9:+b);i++)r.push(71+i);p.realEstateApartmentNumberOfRooms=r.join(',')}
+  if(!advAll(st)){if(st.adv.length===1&&st.adv[0]==='vlasnik')p.realEstateAdvertiserType=179;else n.push('oglašivača izaberi na sajtu')}
+  if(exCount(st))n.push('dodatne filtere izaberi na sajtu');
+  p.order='posted desc';
+  return{u:`https://www.kupujemprodajem.com/nekretnine-prodaja/${stan?'stanovi':'kuce'}/pretraga`+qs(p),n};
+}
+// Nekretnine.rs (novi oblik linka, decembar 2026)
+function nek(st,zones){
+  const stan=st.tip==='stan',[a,b]=st.s,n=[],q=[],add=(k,v)=>{if(v!==''&&v!=null)q.push(k+'='+encodeURIComponent(v))};
+  let path=`https://www.nekretnine.rs/${stan?'prodaja-stanova':'prodaja-samostalnih-kuca'}/beograd/`;
+  (zones||[]).forEach(z=>add('idMZona[]',z.z));(zones||[]).forEach(z=>z.q.forEach(x=>add('idQuartiere[]',x)));
+  add('prezzoMinimo',st.c[0]);add('prezzoMassimo',st.c[1]);add('superficieMinima',st.k[0]);add('superficieMassima',st.k[1]);
+  if(stan&&(a!==''||b!=='')){
+    const lo=a===''?'':Math.max(1,Math.floor(S[a][1])),hi=b===''||S[b][1]>=5?'':Math.ceil(S[b][1]);
+    add('localiMinimo',lo);add('localiMassimo',hi);
+    if((a!==''&&S[a][1]%1)||(b!==''&&S[b][1]%1))n.push('broj soba približno');
+  }
+  if(!advAll(st))n.push('nemaju izbor vlasnik/agencija');
+  if(stan){
+    const miss=[],has=(g,id)=>st.ex[g].includes(id),nm=(g,id)=>X.find(x=>x[0]===g)[3].find(o=>o[0]===id)[1];
+    X.forEach(g=>st.ex[g[0]].forEach(id=>{
+      if(g[0]==='tipo'&&id===387235)return add('conditions[]',1);
+      if(g[0]==='grejanje'&&id===1542)return add('riscaldamenti[]',2);
+      if(g[0]==='ostalo'){if(id===12100001)return add('terrazzo',1);if(id===12100008)return add('cantina',1);if(id===12100031)return add('giardino[]',10);if(id===12100007)return path+='sa-liftom/';if(id===12100016||id===12100017)return}
+      if(g[0]==='dodatno'&&id===12000025)return;
+      miss.push(nm(g[0],id));
+    }));
+    if(has('ostalo',12100016)||has('ostalo',12100017)){[4,1,3].forEach(v=>add('boxAuto[]',v));n.push('garaža i parking zajedno')}
+    const fp=new Set();
+    if(st.fl[0]!==''||st.fl[1]!==''){
+      const lo=st.fl[0]===''?0:+st.fl[0],hi=st.fl[1]===''?F.length-1:+st.fl[1];
+      if(lo<=3)fp.add(10);if(hi>=4){fp.add(20);fp.add(30)}
+    }
+    if(has('dodatno',12000025)){if(!fp.size){fp.add(10);fp.add(20)}fp.delete(30)}
+    if(fp.size===3)fp.clear();
+    if(fp.size){[...fp].sort().forEach(v=>add('fasciaPiano[]',v));n.push('sprat približno (prizemlje / međuspratovi / poslednji)')}
+    if(st.rz[0]!==''||st.rz[1]!=='')miss.push('režije');
+    if(miss.length)n.push('na sajtu izaberi: '+miss.join(', '));
+  }
+  return{u:path+(q.length?'?'+q.join('&'):''),n};
+}
+
+let last=[];
+function fmt(v){return v===''?'':(+v).toLocaleString('sr-RS')}
+function range(r,u){if(r[0]===''&&r[1]==='')return'';if(r[0]==='')return'do '+fmt(r[1])+u;if(r[1]==='')return'od '+fmt(r[0])+u;return fmt(r[0])+'–'+fmt(r[1])+u}
+function srange(r,lab){if(r[0]===''&&r[1]==='')return'';const L=i=>lab(i);if(r[0]==='')return'do '+L(r[1]);if(r[1]==='')return'od '+L(r[0]);return r[0]===r[1]?L(r[0]):L(r[0])+' do '+L(r[1])}
+function render(){
+  drawKr();
+  const st=read(),ids=st.ops.length?st.ops:['beograd'],stan=st.tip==='stan';
+  Object.keys(KR).forEach(op=>{const e=$('krn-'+op);if(e)e.textContent=st.kr[op]?`izabrano ${st.kr[op].length}`:'cela opština'});
+  $('strukt').style.display=stan?'':'none';
+  $('extra').style.display=stan?'':'none';
+  const ec=exCount(st);
+  $('exCount').textContent=ec?`Izabrano dodatnih filtera: ${ec}`:'';
+  const exl=stan?X.flatMap(g=>g[3].filter(o=>st.ex[g[0]].includes(o[0])).map(o=>o[1].toLowerCase())):[];
+  const parts=[stan?'Stanovi':'Kuće','prodaja',range(st.c,' €'),range(st.k,' m²'),stan?srange(st.s,i=>S[i][0].toLowerCase()):'',
+    advAll(st)?'svi oglašivači':A.filter(a=>st.adv.includes(a[0])).map(a=>a[1].toLowerCase()).join(' i '),
+    stan?srange(st.fl,i=>F[i][0].toLowerCase()):'',stan&&(st.rz[0]!==''||st.rz[1]!=='')?'režije '+range(st.rz,' €'):'',...exl].filter(Boolean);
+  const krs=Object.values(st.kr).flat();if(krs.length)parts.splice(2,0,'krajevi: '+krs.join(', '));
+  $('sum').textContent=parts.join(' · ')+(st.ops.length?'':' · lokacija nije izabrana, pa je uzet ceo Beograd');
+  last=[];
+  const btn=(label,r)=>`<a class="pl" href="${esc(r.u)}" target="_blank" rel="noopener">${esc(label)}${r.n.length?`<small>${esc(r.n.join(' · '))}</small>`:''}</a>`;
+  // Sve izabrane opštine i krajevi zajedno: po jedno dugme za svaki portal
+  const L=(ids.includes('beograd')?['beograd']:ids).map(id=>({id,o:O.find(x=>x[0]===id),k:st.kr[id]?KR[id].map((k,i)=>[k,i]).filter(([k])=>st.kr[id].includes(k[0])):null}));
+  const all=L.flatMap(x=>x.k?x.k.map(([k])=>k[0]):[x.o[1]+(x.id==='beograd'?'':' (cela opština)')]);
+  const desc=all.length<=3?all.join(', '):all.length+' mesta zajedno',list=all.length>3?[all.join(', ')]:[],cap=t=>t[0].toUpperCase()+t.slice(1);
+  const out=[],zout=[],put=(portal,label,r)=>{last.push(portal+' — '+desc+(label?' ('+label+')':'')+': '+r.u);(label&&portal==='4zida'?zout:out).push(btn(portal+(label?': '+label:''),r))};
+  // Halo oglasi
+  {const hid=[],nt=[];
+   L.forEach(x=>{if(!x.k){hid.push(HZ[x.id]);return}
+     const miss=[],before=hid.length;
+     x.k.forEach(([k,i])=>{const v=HK[x.id][i];if(!v){miss.push(k[0]);return}if(!hid.includes(v))hid.push(v);if(k[2])nt.push(k[0]+': Halo ima samo ceo '+cap(k[1].replace(/-/g,' ')))});
+     if(hid.length===before){hid.push(HZ[x.id]);nt.push(x.o[1]+': izabrani krajevi nisu na Halo, otvara celu opštinu')}
+     else if(miss.length)nt.push('nema ih na Halo: '+miss.join(', '))});
+   const r=halo(L[0].o,st,'',hid);r.n.unshift(...nt);put('Halo oglasi','',r)}
+  // 4zida (najviše 6 mesta u jednoj pretrazi)
+  {const nt=[],pl=[],add=(loc,name)=>{const e=pl.find(e=>e.loc===loc);if(e){if(!e.names.includes(name))e.names.push(name)}else pl.push({loc,names:[name]})};
+   L.forEach(x=>{
+     if(!x.k){add(x.o[3],x.o[1]+(x.id==='beograd'?'':' (cela opština)'));return}
+     const miss=[],before=pl.length;
+     x.k.forEach(([k,i])=>{const v=Z4K[x.id][i];if(!v){miss.push(k[0]);return}
+       const p0=Array.isArray(v)?v[0]:v===1?slug(k[0]):v,loc=p0[0]==='@'?p0.slice(1):p0+'-'+x.o[3];
+       add(loc,k[0]);if(Array.isArray(v))nt.push(k[0]+' — na 4zida: '+v[1])});
+     if(pl.length===before&&!x.k.some(([k,i])=>Z4K[x.id][i])){add(x.o[3],x.o[1]+' (cela opština)');nt.push(x.o[1]+': izabrani krajevi nisu povezani, otvara celu opštinu')}
+     else if(miss.length)nt.push('nisu povezani: '+miss.join(', ')+' — dodaj ih na sajtu')});
+   // 4zida prima najviše 6 mesta: svako dugme nosi po 6, a zajedno pokrivaju sve
+   const parts=[];for(let i=0;i<pl.length;i+=6)parts.push(pl.slice(i,i+6));
+   parts.forEach((g,j)=>{const r=zida(L[0].o,st,g[0].loc,g.slice(1).map(e=>e.loc)),nm=g.flatMap(e=>e.names);
+     if(j>0)r.n=[];if(parts.length>1)r.n.unshift(nm.join(', '));
+     if(j===0){r.n.push(...nt);if(parts.length>1)r.n.unshift(`4zida prima najviše 6 mesta odjednom, pa su krajevi podeljeni na ${parts.length} dugmeta`)}
+     put('4zida',parts.length>1?`${j+1}. deo od ${parts.length}`:'',r)})}
+  // KupujemProdajem
+  {const kid=[],nt=[];
+   L.forEach(x=>{if(!x.k){kid.push(x.o[4]);return}
+     const miss=[],before=kid.length;
+     x.k.forEach(([k,i])=>{const v=KPK[x.id][i];if(!v){miss.push(k[0]);return}if(!kid.includes(v))kid.push(v);if(k[2])nt.push(k[0]+': KP ima samo ceo '+cap(k[1].replace(/-/g,' ')))});
+     if(kid.length===before){kid.push(x.o[4]);nt.push(x.o[1]+': izabrani krajevi nisu na KP, otvara celu opštinu')}
+     else if(miss.length)nt.push('nema ih na KP: '+miss.join(', '))});
+   const r=kp(L[0].o,st,kid.join(','));r.n.unshift(...nt);put('KupujemProdajem','',r)}
+  // Nekretnine.rs
+  {const zones=[],nt=[],used=[];
+   if(L[0].id!=='beograd')L.forEach(x=>{
+     if(!x.k){zones.push({z:NZ[x.id],q:[]});return}
+     if(!NQ[x.id]){zones.push({z:NZ[x.id],q:[]});nt.push(x.o[1]+': krajevi još nisu povezani, otvara celu opštinu');return}
+     const q=[];x.k.forEach(([k,i])=>{const v=NQ[x.id][i];if(v&&!q.includes(v))q.push(v)});
+     q.forEach(v=>used.push(NQN[v]));zones.push({z:NZ[x.id],q})});
+   const r=nek(st,zones);if(used.length)r.n.unshift('na Nekretnine.rs to su naselja: '+used.join(', '));r.n.unshift(...nt);put('Nekretnine.rs','',r)}
+  $('res').innerHTML=`<div class="res"><h3>Izabrano: ${esc(all.length<=8?all.join(', '):L.map(x=>x.k?`${x.o[1]} (${x.k.length} ${x.k.length%10===1&&x.k.length%100!==11?'kraj':'krajeva'})`:x.o[1]+' (cela opština)').join(', '))}</h3><p class="hint">Jedno dugme po portalu otvara sva izabrana mesta zajedno.</p><div class="links">${out.join('')}</div>${zout.length?`<h4>4zida, ${zout.length} dugmeta — zajedno pokrivaju sve izabrane krajeve</h4><div class="links kr">${zout.join('')}</div>`:''}</div>`;
+  $('copyBox').style.display='none';
+  hot?.snapshot?.(()=>({st:read(),ime:$('ime').value,open:$('extra').open}));
+  try{localStorage.setItem(KEY+'.last',JSON.stringify(st))}catch(e){}
+}
+
+let saved=[];
+try{saved=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){saved=[]}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}}
+function drawSaved(){$('saved').innerHTML=saved.length?saved.map((x,i)=>`<span class="sv"><button type="button" data-load="${i}">${esc(x.name)}</button><button type="button" data-del="${i}" aria-label="Obriši ${esc(x.name)}">×</button></span>`).join(''):'<p class="hint">Još nema sačuvanih pretraga.</p>'}
+let undo=null,tt;
+function toast(html){$('toast').innerHTML=html;clearTimeout(tt);tt=setTimeout(()=>{$('toast').innerHTML='';undo=null},7000)}
+
+$('frm').addEventListener('input',render);
+$('frm').addEventListener('change',render);
+$('extra').addEventListener('toggle',()=>hot?.snapshot?.(()=>({st:read(),ime:$('ime').value,open:$('extra').open})));
+$('frm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('ime').value.trim()||'Pretraga '+(saved.length+1),st=read(),i=saved.findIndex(x=>x.name===name);
+  if(i>=0)saved[i].st=st;else saved.push({name,st});
+  store();drawSaved();$('ime').value='';toast(`Sačuvano: ${esc(name)}`);
+});
+$('saved').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.load){const x=saved[+b.dataset.load];write(x.st);$('ime').value=x.name;if(exCount(read()))$('extra').open=true;render();toast(`Učitano: ${esc(x.name)}`)}
+  if(b.dataset.del){const i=+b.dataset.del,x=saved.splice(i,1)[0];store();drawSaved();undo={i,x};toast(`Obrisano: ${esc(x.name)} <button type="button" id="undo">Vrati</button>`)}
+});
+$('toast').addEventListener('click',e=>{if(e.target.id==='undo'&&undo){saved.splice(undo.i,0,undo.x);store();drawSaved();toast(`Vraćeno: ${esc(undo.x.name)}`);undo=null}});
+$('copy').addEventListener('click',async()=>{
+  const t=last.join('\n');
+  try{await navigator.clipboard.writeText(t);$('copy').textContent='Kopirano';setTimeout(()=>$('copy').textContent='Kopiraj sve linkove',2000)}
+  catch(e){const box=$('copyBox');box.value=t;box.style.display='block';box.focus();box.select()}
+});
+
+
+// ===== Zahtev kupca: čita tekst iz forme „Profil željenog stana” i popunjava pretragu =====
+const nrm=t=>(t||'').replace(/[čćšžđČĆŠŽĐ]/g,c=>TRL[c]).toLowerCase().replace(/\s+/g,' ').trim();
+function parseZahtev(txt){
+  const lines=txt.split(/\r?\n/),ok=[],no=[],skip=[];
+  const ex={};X.forEach(g=>ex[g[0]]=[]);
+  const st={tip:/kuc[ae]/.test(nrm(lines.find(l=>/profil/i.test(l))||''))?'kuca':'stan',ops:[],kr:{},c:['',''],k:['',''],s:['',''],adv:[],ex,fl:['',''],rz:['','']};
+  const val=key=>{const l=lines.find(l=>nrm(l).replace(/^[^a-z0-9]+/,'').startsWith(key));return l?l.slice(l.indexOf(':')+1).trim():null};
+  const num=t=>{t=(t||'').replace(/[.\s]/g,'').replace(',','.');const m=t.match(/\d+/);return m?+m[0]:''};
+  const rng=t=>{if(!t)return['',''];const [a,b]=t.split(/[–—-]/);return[num(a),num(b)]};
+  // lokacija
+  const li=lines.findIndex(l=>/lokacija/i.test(nrm(l)));
+  if(li>=0){for(let i=li+1;i<lines.length;i++){
+    const l=lines[i];if(!l.trim())continue;
+    const m=l.match(/^\s*([^:]+):\s*(.*)$/);if(!m)break;
+    const o=O.find(o=>nrm(o[1])===nrm(m[1]));if(!o){if(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(l))break;no.push('opština „'+m[1].trim()+'”');continue}
+    if(!st.ops.includes(o[0]))st.ops.push(o[0]);
+    const names=m[2].split(',').map(x=>x.trim()).filter(Boolean),got=[],miss=[];
+    names.forEach(n=>{const k=(KR[o[0]]||[]).find(k=>nrm(k[0])===nrm(n));if(k)got.push(k[0]);else if(!/^cel[ai]/.test(nrm(n)))miss.push(n)});
+    if(got.length)st.kr[o[0]]=got;
+    ok.push(o[1]+(got.length?': '+got.length+' kraj'+(got.length===1?'':'eva'):' (cela opština)'));
+    if(miss.length)no.push(o[1]+' — kraj nije pronađen: '+miss.join(', '));
+  }}
+  // struktura
+  const tip=val('tip');
+  if(tip&&st.tip==='stan'){const keys=[['garsonjer',0],['jednosob',1],['jednoiposob',2],['dvosob',3],['dvoiposob',4],['trosob',5],['troiposob',6],['cetvorosob',7],['cetvoroiposob',8],['petosob',9],['petoiposob',9],['veci',9]];
+    const idx=tip.split(',').map(x=>nrm(x)).map(x=>{const k=keys.filter(k=>x.startsWith(k[0])).sort((a,b)=>b[0].length-a[0].length)[0];return k?k[1]:null}).filter(x=>x!==null);
+    if(idx.length){st.s=[String(Math.min(...idx)),String(Math.max(...idx))];ok.push('struktura: '+S[Math.min(...idx)][0].toLowerCase()+' do '+S[Math.max(...idx)][0].toLowerCase())}}
+  const pv=rng(val('povrsina'));if(pv[0]!==''||pv[1]!==''){st.k=pv;ok.push('kvadratura '+range(pv,' m²'))}
+  const cv=rng(val('cena'));if(cv[0]!==''||cv[1]!==''){st.c=cv;ok.push('cena '+range(cv,' €'))}
+  // sprat
+  const fIdx=t=>{t=nrm(t);if(!t||t==='?')return'';if(t.startsWith('visoko'))return 3;if(t.startsWith('prizem'))return 2;if(t.startsWith('polusut'))return 1;if(t.startsWith('sut'))return 0;const n=num(t);return n===''?'':Math.min(3+n,F.length-1)};
+  const sp=val('sprat');if(sp){const [a,b]=sp.split(/[–—-]/);let lo=fIdx(a),hi=fIdx(b);
+    const pp=val('posebno prihvata');if(pp)pp.split(',').forEach(x=>{const v=fIdx(x);if(v!==''&&(lo===''||v<lo))lo=v});
+    if(lo!==''||hi!==''){st.fl=[lo===''?'':String(lo),hi===''?'':String(hi)];ok.push('sprat '+srange(st.fl,i=>F[i][0].toLowerCase()))}}
+  const yes=t=>t&&/^(da|obavez|mora|neophod|potreb)/.test(nrm(t));
+  const has=(g,id,lab)=>{if(!ex[g].includes(id))ex[g].push(id);ok.push(lab)};
+  // uknjiženost i papiri
+  if(/mora biti uknjizen|uknjizen obavez/.test(nrm(val('uknjizenost')))||/cisti papiri/.test(nrm(val('dokumentacija'))))has('dodatno',12000004,'uknjižen');
+  if(yes(val('lift')))has('ostalo',12100007,'lift');else if(val('lift')&&!/nije/.test(nrm(val('lift'))))skip.push('lift: '+val('lift').toLowerCase()+' (ne filtrira se)');
+  if(yes(val('terasa')))has('ostalo',12100001,'terasa');
+  // grejanje
+  const gr=nrm(val('grejanje'));
+  if(gr&&!/nije bitno|svejedno/.test(gr)){[['centraln',1542],['cg',1542],['etazn',1543],['eg',1543],['ta',1544],['gas',1545],['podn',1546],['kaljev',1547],['norves',1548],['mermer',1549],['toplotn',1550]].forEach(([k,id])=>{if(gr.split(/[ ,]+/).some(w=>w===k||w.startsWith(k)&&k.length>2)&&!ex.grejanje.includes(id))ex.grejanje.push(id)});
+    if(ex.grejanje.length)ok.push('grejanje: '+ex.grejanje.map(id=>X.find(x=>x[0]==='grejanje')[3].find(o=>o[0]===id)[1]).join(', '));else no.push('grejanje „'+val('grejanje')+'”')}
+  // tip gradnje
+  const tg=nrm(val('tip gradnje'));if(tg){const n=/novogr/.test(tg),s2=/starogr/.test(tg);if(n&&!s2)has('tipo',387235,'novogradnja');if(s2&&!n)has('tipo',387234,'starogradnja')}
+  // stanje
+  const sn=nrm(val('stanje'));
+  if(sn&&!/nije bitno|svejedno/.test(sn)){if(yes(val('prihvata adaptaciju')))skip.push('stanje: prihvata i adaptaciju, pa se ne filtrira');
+    else{[['renovir',370347],['ocuvan',260581],['izvorn',260581],['lux',11950001],['luks',11950001],['za renov',370348]].forEach(([k,id])=>{if(sn.includes(k)&&!ex.stanje.includes(id))ex.stanje.push(id)});if(ex.stanje.length)ok.push('stanje')}}
+  // parking
+  const pk=nrm(val('parking'));if(/garaz/.test(pk))has('ostalo',12100016,'garaža');else if(/(sopstven|parking mesto|obezbedjen)/.test(pk))has('ostalo',12100017,'parking');
+  if(/^da/.test(nrm(val('odmah useljiv'))))has('dodatno',12000001,'odmah useljiv');
+  if(/^ne/.test(nrm(val('prihvata potkrovlje'))))skip.push('ne prihvata potkrovlje (proveri u oglasu)');
+  ['sadrzaji u blizini','minuta peske do prevoza','minuta peske do skole'].forEach(k=>{const v=val(k);if(v&&!/nije|svejedno/.test(nrm(v)))skip.push(k.replace('sadrzaji','sadržaji').replace('peske','peške').replace('skole','škole')+': '+v)});
+  return{st,ok,no,skip};
+}
+$('popuni').addEventListener('click',()=>{
+  const t=$('zahtev').value;
+  if(!t.trim()){$('zRep').innerHTML='<p>Prvo nalepi tekst zahteva.</p>';return}
+  const {st,ok,no,skip}=parseZahtev(t);
+  if(!ok.length){$('zRep').innerHTML='<p>Ne prepoznajem ovaj tekst. Nalepi ceo „Profil željenog stana”.</p>';return}
+  write(st);$('extra').open=exCount(read())>0;render();
+  $('zRep').innerHTML=`<p><b>Popunjeno:</b> ${esc(ok.join(' · '))}</p>`+(no.length?`<p><b>Nije prepoznato:</b> ${esc(no.join(' · '))}</p>`:'')+(skip.length?`<p class="no">Portali ovo ne mogu da filtriraju, proveri u oglasima: ${esc(skip.join(' · '))}</p>`:'')+'<p class="no">Proveri polja ispod, pa otvori linkove u delu „Linkovi za pretragu”.</p>';
+});
+$('obrisiZ').addEventListener('click',()=>{$('zahtev').value='';$('zRep').innerHTML='';$('zahtev').focus()});
+
+// ===== Nova pretraga i dugme Pretraži =====
+const EMPTY={tip:'stan',ops:[],kr:{},c:['',''],k:['',''],s:['',''],adv:[],ex:{},fl:['',''],rz:['','']};
+let undoNovo=null,novoT;
+function novaPretraga(){
+  undoNovo={st:read(),z:$('zahtev').value,rep:$('zRep').innerHTML,ime:$('ime').value,open:$('extra').open};
+  write(EMPTY);$('zahtev').value='';$('zRep').innerHTML='';$('ime').value='';$('extra').open=false;
+  document.querySelectorAll('#krajevi details').forEach(d=>d.open=false);
+  render();
+  $('novoMsg').innerHTML='Sve je obrisano, možeš da počneš od početka. <button type="button" id="vratiNovo">Vrati</button>';
+  clearTimeout(novoT);novoT=setTimeout(()=>{$('novoMsg').innerHTML='';undoNovo=null},10000);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('novo').addEventListener('click',novaPretraga);
+$('novo2').addEventListener('click',novaPretraga);
+$('novoMsg').addEventListener('click',e=>{if(e.target.id!=='vratiNovo'||!undoNovo)return;
+  const u=undoNovo;undoNovo=null;write(u.st);$('zahtev').value=u.z;$('zRep').innerHTML=u.rep;$('ime').value=u.ime;$('extra').open=u.open;render();$('novoMsg').textContent='Vraćeno.'});
+$('trazi').addEventListener('click',()=>{render();const o=$('out');o.scrollIntoView({behavior:'smooth',block:'start'});o.classList.remove('flash');void o.offsetWidth;o.classList.add('flash')});
+const hot=window.claude?.hot;
+function start(d){
+  let st=d?.st;
+  if(!st){try{st=JSON.parse(localStorage.getItem(KEY+'.last')||'null')}catch(e){}}
+  if(st)write(st);
+  if(d?.ime)$('ime').value=d.ime;
+  if(d?.open||(st&&exCount(read())))$('extra').open=true;
+  drawSaved();render();
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

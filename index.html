@@ -38,6 +38,7 @@ header p{margin:8px 0 0;max-width:62ch;opacity:.92}
 <header>
   <div class="wrap">
     <h1>Pretraga oglasa</h1>
+    <p class="ver" style="margin:0;font-size:.8rem;opacity:.75">Verzija 18.12.2026 (3)</p>
     <p>Kriterijume uneseš jednom, a ista pretraga se otvara na Halo oglasima, 4zidi, KupujemProdajem i Nekretnine.rs. Oglase gledaš na samom sajtu, kao i svaki posetilac.</p>
   </div>
 </header>
@@ -600,7 +601,7 @@ hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script>
 <script>
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 </script>
 </body>
 </html>

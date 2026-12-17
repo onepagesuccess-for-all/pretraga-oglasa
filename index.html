@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Alat za pretragu nekretnina koji iz jednog obrasca pravi linkove za pretragu na četiri srpska oglasna portala: Halo oglasi, 4zida, KupujemProdajem i Nekretnine.rs. Korisnik bira stan ili kuću, opštine u Beogradu, cenu, kvadraturu, strukturu i samo vlasnike, pa jednim dodirom otvara filtrirane rezultate na svakom sajtu. Pretrage se mogu sačuvati pod imenom. Liči na pokretač pretrage ili agregator linkova.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b5d63">
-<link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pretraga">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,7 +38,7 @@ header p{margin:8px 0 0;max-width:62ch;opacity:.92}
 <header>
   <div class="wrap">
     <h1>Pretraga oglasa</h1>
-    <p class="ver" style="margin:0;font-size:.8rem;opacity:.75">Verzija 18.12.2026 (4)</p>
+    <p class="ver" style="margin:0;font-size:.8rem;opacity:.75">Verzija 18.12.2026 (6)</p>
     <p>Kriterijume uneseš jednom, a ista pretraga se otvara na Halo oglasima, 4zidi, KupujemProdajem i Nekretnine.rs. Oglase gledaš na samom sajtu, kao i svaki posetilac.</p>
   </div>
 </header>
@@ -218,7 +218,7 @@ details#extra summary small{flex-basis:100%;padding-left:34px;font-weight:500;co
     <div class="notes">
       <p>Svaki link otvara pretragu na samom portalu. Aplikacija ništa ne preuzima sa sajtova.</p>
       <p>Na 4zidi struktura radi samo kad je „od” i „do” ista. Na Nekretnine.rs struktura se zadaje kao ceo broj soba, pa je približna.</p>
-      <p>Dodatni filteri se u potpunosti primenjuju na Halo oglasima. Na Nekretnine.rs se prenose oni koje i taj sajt ima: novogradnja, izvorno stanje, uknjiženo, duplex, sprat, nije poslednji sprat, grejanje (CG, EG, gas, podno, toplotna pumpa) i terasa, lođa, lift, podrum, kamin, garaža, parking i bašta. Šta nije preneto piše na dugmetu. Na 4zidi i KupujemProdajem dodatne filtere za sada biraš na sajtu.</p>
+      <p>Dodatni filteri se u potpunosti primenjuju na Halo oglasima. Na Nekretnine.rs se prenose oni koje i taj sajt ima: novogradnja, izvorno stanje, uknjiženo, duplex, sprat, nije poslednji sprat, grejanje (CG, EG, gas, podno, toplotna pumpa) i terasa, lođa, lift, podrum, kamin, garaža, parking i bašta. Šta nije preneto piše na dugmetu. Na KupujemProdajem i 4zidi se prenose skoro svi: stanje, novogradnja, grejanje, uknjiženo, sprat, lift, terasa, podrum, klima, video nadzor, garaža, parking (na KP-u još i odmah useljivo, duplex, penthouse, zamena, PDV, hipoteka, lođa, francuski balkon, internet, interfon, KATV; na 4zidi nije poslednji sprat, hitna prodaja i dvorište). Šta neki sajt nema, piše na dugmetu.</p>
       <p>Oglašivač: na Halo oglasima radi svaka kombinacija, na 4zidi jedan oglašivač, a na KupujemProdajem i Nekretnine.rs samo „Vlasnik”.</p>
       <p>Krajevi grada su isti kao u formi „Profil željenog stana”. Svaki portal dobija jedno dugme koje otvara sve izabrane krajeve i opštine zajedno. 4zida prima najviše 6 mesta odjednom, pa za više krajeva dobiješ više dugmadi koja zajedno pokrivaju sve izabrane krajeve. Nekretnine.rs ima krupnija naselja, pa piše ispod dugmeta koja su uzeta. Kad neki kraj portal nema ili nije povezan, to piše ispod dugmeta.</p>
       <p>Ako je kod nekog linka napomena „lokaciju proveri na sajtu”, za tu opštinu nisam mogao da potvrdim tačan zapis lokacije na tom portalu.</p>
@@ -350,6 +350,12 @@ function halo(o,st,kraj,ids){
   if(ids)return{u:`https://www.halooglasi.com/nekretnine/${stan?'prodaja-stanova':'prodaja-kuca'}`+qs({'grad_id_l-lokacija_id_l-mikrolokacija_id_l':ids.join(','),...p}),n:[]};
   return{u:`https://www.halooglasi.com/nekretnine/${stan?'prodaja-stanova':'prodaja-kuca'}/${o[2]}${kraj?'-'+kraj:''}`+qs(p),n:[]};
 }
+const exName=(g,id)=>X.find(x=>x[0]===g)[3].find(o=>o[0]===id)[1];
+// 4zida: Halo ID -> [parametar, vrednost]
+const Z4X={grejanje:{1542:'centralno',1543:'etazno',1544:'ta_pec',1545:'gas',1546:'podno',1547:'kaljeva_pec',1550:'toplotna_pumpa',1548:'norveski_radijatori',1549:'mermerni_radijatori'},
+  stanje:{370347:'renovirano',11950001:'luksuzno',370348:'potrebno_renoviranje'},
+  dodatno:{12000004:['uknjizeno','da'],12000025:['poslednji_sprat','ne']},
+  ostalo:{12100001:'terasa',12100002:'klima',12100007:'lift',12100008:'podrum',12100014:'video_nadzor',12100016:'sa_garazom',12100017:'sa_parkingom',12100031:'dvoriste'}};
 function zida(o,st,loc,more){
   const stan=st.tip==='stan',[a,b]=st.s,seg=[stan?'prodaja-stanova':'prodaja-kuca',loc||o[3]],n=[];
   const str=[];
@@ -357,15 +363,55 @@ function zida(o,st,loc,more){
     if(str.length<new Set(Z4).size)seg.push(str[0]);else str.length=0}
   if(!advAll(st)){if(st.adv.length===1)seg.push(A.find(x=>x[0]===st.adv[0])[3]);else n.push('oglašivača izaberi na sajtu')}
   const p={skuplje_od:st.c[0],jeftinije_od:st.c[1],vece_od:st.k[0]===''?'':st.k[0]+'m2',manje_od:st.k[1]===''?'':st.k[1]+'m2',sortiranje:'najnoviji'};
-  if(exCount(st))n.push('dodatne filtere izaberi na sajtu');
-  let q=qs(p);(more||[]).forEach(m=>q+=(q?'&':'?')+'mesto='+encodeURIComponent(m));str.slice(1).forEach(x=>q+=(q?'&':'?')+'struktura='+x);
+  const x=[],miss=[],xa=(k,v)=>{if(!x.includes(k+'='+v))x.push(k+'='+v)};
+  if(stan){
+    const ex=st.ex;
+    ex.tipo.forEach(id=>{if(!(id===387235&&ex.tipo.length===1&&!ex.stanje.length))miss.push(exName('tipo',id))});
+    if(ex.tipo.length===1&&ex.tipo[0]===387235&&!ex.stanje.length)xa('stanje','novo');
+    ex.stanje.forEach(id=>Z4X.stanje[id]?xa('stanje',Z4X.stanje[id]):miss.push(exName('stanje',id)));
+    ex.grejanje.forEach(id=>Z4X.grejanje[id]?xa('grejanje',Z4X.grejanje[id]):miss.push(exName('grejanje',id)));
+    ex.dodatno.forEach(id=>{const m=Z4X.dodatno[id];if(m)xa(m[0],m[1]);else if(id!==12000028)miss.push(exName('dodatno',id))});
+    ex.ostalo.forEach(id=>Z4X.ostalo[id]?xa(Z4X.ostalo[id],'da'):miss.push(exName('ostalo',id)));
+    const[fa,fb]=st.fl;
+    if(fa!==''){if(+fa===3)xa('sprat_od',-5);else if(+fa>3)xa('sprat_od',+fa-3)}
+    if(fb!==''&&+fb<F.length-1){if(+fb>3)xa('sprat_do',+fb-3);else miss.push('sprat do '+F[fb][0].toLowerCase())}
+    if(st.rz[0]!==''||st.rz[1]!=='')miss.push('režije');
+    if(ex.dodatno.includes(12000028))seg.push('hitno');
+  }
+  if(miss.length)n.push('4zida nema: '+miss.join(', '));
+  let q=qs(p);const ap=v=>q+=(q?'&':'?')+v;
+  (more||[]).forEach(m=>ap('mesto='+encodeURIComponent(m)));str.slice(1).forEach(s=>ap('struktura='+s));x.forEach(ap);
   return{u:'https://www.4zida.rs/'+seg.join('/')+q,n};
 }
+// KupujemProdajem: Halo ID -> KP ID
+const KPX={tipo:{387234:2,387235:1},stanje:{260581:81,370347:83,11950001:85,370348:84},
+  grejanje:{1542:89,1543:91,1544:98,1545:94,1546:100,1547:99,1550:92,1548:96,1549:95},
+  dodatno:{12000001:101,12000004:114,12000026:120,12000013:108,12000014:110,12000019:115,12000020:111},
+  ostalo:{12100001:104,12100018:106,12100019:112,12100002:109,12100007:116,12100008:105,12100011:107,12100012:102,12100013:103,12100014:113,12100016:119,12100017:118}};
+const kpFloor=i=>i===0?[36]:i===1?[36,37]:i===2?[37,38]:i===3?[39]:[Math.min(40+(i-3),70)];
 function kp(o,st,loc){
   const stan=st.tip==='stan',[a,b]=st.s,n=[],p={categoryId:2821,groupId:stan?2822:2823,realEstateLocation:loc||o[4],currency:'eur',priceFrom:st.c[0],priceTo:st.c[1],realEstateAreaFrom:st.k[0],realEstateAreaTo:st.k[1]};
   if(stan&&(a!==''||b!=='')){const r=[];for(let i=a===''?0:+a;i<=(b===''?9:+b);i++)r.push(71+i);p.realEstateApartmentNumberOfRooms=r.join(',')}
   if(!advAll(st)){if(st.adv.length===1&&st.adv[0]==='vlasnik')p.realEstateAdvertiserType=179;else n.push('oglašivača izaberi na sajtu')}
-  if(exCount(st))n.push('dodatne filtere izaberi na sajtu');
+  if(stan){
+    const ex=st.ex,miss=[],info=[],heat=[],cond=[],cons=[];
+    ex.tipo.forEach(id=>cons.push(KPX.tipo[id]));
+    ex.stanje.forEach(id=>cond.push(KPX.stanje[id]));
+    ex.grejanje.forEach(id=>heat.push(KPX.grejanje[id]));
+    ex.dodatno.forEach(id=>{if(KPX.dodatno[id])info.push(KPX.dodatno[id]);else if(id===12000018)p.exchange='yes';else if(id!==12000021)miss.push(exName('dodatno',id))});
+    ex.ostalo.forEach(id=>KPX.ostalo[id]?info.push(KPX.ostalo[id]):miss.push(exName('ostalo',id)));
+    if(cons.length===1)p.realEstateConstructionType=cons[0];
+    if(cond.length)p.realEstateCondition=cond.join(',');
+    if(heat.length)p.realEstateHeating=heat.join(',');
+    if(info.length)p.realEstateApartmentAdditionalInfo=info.join(',');
+    const[fa,fb]=st.fl;
+    if(fa!==''||fb!==''){const f=[];for(let i=fa===''?0:+fa;i<=(fb===''?F.length-1:+fb);i++)kpFloor(i).forEach(v=>{if(!f.includes(v))f.push(v)});
+      if(fa===''&&!f.includes(35))f.unshift(35);if(fb===''&&!f.includes(70))f.push(70);
+      p.realEstateFloor=f.join(',');if(ex.dodatno.includes(12000021))miss.push('Potkrovlje (uz izabrane spratove)')}
+    else if(ex.dodatno.includes(12000021))p.realEstateFloor=40;
+    if(st.rz[0]!==''||st.rz[1]!=='')miss.push('režije');
+    if(miss.length)n.push('KP nema: '+miss.join(', '));
+  }
   p.order='posted desc';
   return{u:`https://www.kupujemprodajem.com/nekretnine-prodaja/${stan?'stanovi':'kuce'}/pretraga`+qs(p),n};
 }
@@ -603,8 +649,6 @@ function start(d){
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script>
-<script>
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
-</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});</script>
 </body>
 </html>

@@ -275,8 +275,8 @@ const HK={"cukarica":[534287,534288,534290,534289,534466,53031,53743,534212,5342
 const HZ={beograd:35112,cukarica:40381,'novi-beograd':40574,palilula:40761,rakovica:40769,'savski-venac':40772,'stari-grad':40776,vozdovac:40783,vracar:40784,zemun:40787,zvezdara:40788,surcin:525206,mladenovac:525616,lazarevac:526435,sopot:527587,barajevo:528336,obrenovac:529392,grocka:530377};
 // Nekretnine.rs: ID opštine (idMZona) i naselja (idQuartiere)
 const NZ={cukarica:29,zvezdara:36,vozdovac:20,surcin:17,'stari-grad':2,sopot:30,'savski-venac':7,rakovica:34,palilula:9,obrenovac:25,zemun:23,vracar:39,'novi-beograd':35,mladenovac:14,lazarevac:5,grocka:10,barajevo:26};
-const NQN={293:'Banovo Brdo',270:'Golf naselje - Košutnjak',358:'Ada Ciganlija',339:'Bele Vode',128:'Cerak - Filmski Grad',342:'Čukarička padina',330:'Julino brdo',327:'Makiš',309:'Sremčica - Rušanj',298:'Velika Moštanica - Ostružnica - Umka',353:'Žarkovo',274:'Železnik - Novi Železnik'};
-const NQ={cukarica:[293,270,270,270,353,342,128,128,128,293,342,358,353,339,353,330,274,339,274,293,327,309,309,339,298,298,298,309,298,298]};
+const NQN={145:'Kanarevo brdo - Stari Košutnjak',264:'Kneževac',321:'Labudovo brdo',248:'Miljakovac 1 - Miljakovac 2',160:'Miljakovac 3',129:'Petlovo brdo',281:'Rakovica Centar - Skojevsko naselje',131:'Resnik - Kijevo',300:'Vidikovac',293:'Banovo Brdo',270:'Golf naselje - Košutnjak',358:'Ada Ciganlija',339:'Bele Vode',128:'Cerak - Filmski Grad',342:'Čukarička padina',330:'Julino brdo',327:'Makiš',309:'Sremčica - Rušanj',298:'Velika Moštanica - Ostružnica - Umka',353:'Žarkovo',274:'Železnik - Novi Železnik'};
+const NQ={rakovica:[145,129,281,281,248,248,281,160,300,300,300,321,145,281,131,[264,131],264,131],cukarica:[293,270,270,270,353,342,128,128,128,293,342,358,353,339,353,330,274,339,274,293,327,309,309,339,298,298,298,309,298,298]};
 const TRL={'č':'c','ć':'c','š':'s','ž':'z','đ':'dj','Č':'c','Ć':'c','Š':'s','Ž':'z','Đ':'dj'};
 const slug=t=>t.replace(/[čćšžđČĆŠŽĐ]/g,c=>TRL[c]).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const krSlug=k=>k.length===1?slug(k[0]):k[1];
@@ -465,7 +465,7 @@ function render(){
    if(L[0].id!=='beograd')L.forEach(x=>{
      if(!x.k){zones.push({z:NZ[x.id],q:[]});return}
      if(!NQ[x.id]){zones.push({z:NZ[x.id],q:[]});nt.push(x.o[1]+': krajevi još nisu povezani, otvara celu opštinu');return}
-     const q=[];x.k.forEach(([k,i])=>{const v=NQ[x.id][i];if(v&&!q.includes(v))q.push(v)});
+     const q=[];x.k.forEach(([k,i])=>{[].concat(NQ[x.id][i]||[]).forEach(v=>{if(!q.includes(v))q.push(v)})});
      q.forEach(v=>used.push(NQN[v]));zones.push({z:NZ[x.id],q})});
    const r=nek(st,zones);if(used.length)r.n.unshift('na Nekretnine.rs to su naselja: '+used.join(', '));r.n.unshift(...nt);put('Nekretnine.rs','',r)}
   $('res').innerHTML=`<div class="res"><h3>Izabrano: ${esc(all.length<=8?all.join(', '):L.map(x=>x.k?`${x.o[1]} (${x.k.length} ${x.k.length%10===1&&x.k.length%100!==11?'kraj':'krajeva'})`:x.o[1]+' (cela opština)').join(', '))}</h3><p class="hint">Jedno dugme po portalu otvara sva izabrana mesta zajedno.</p><div class="links">${out.join('')}</div>${zout.length?`<h4>4zida, ${zout.length} dugmeta — zajedno pokrivaju sve izabrane krajeve</h4><div class="links kr">${zout.join('')}</div>`:''}</div>`;

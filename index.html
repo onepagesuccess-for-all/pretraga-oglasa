@@ -38,7 +38,7 @@ header p{margin:8px 0 0;max-width:62ch;opacity:.92}
 <header>
   <div class="wrap">
     <h1>Pretraga oglasa</h1>
-    <p class="ver" style="margin:0;font-size:.8rem;opacity:.75">Verzija 18.12.2026 (3)</p>
+    <p class="ver" style="margin:0;font-size:.8rem;opacity:.75">Verzija 18.12.2026 (4)</p>
     <p>Kriterijume uneseš jednom, a ista pretraga se otvara na Halo oglasima, 4zidi, KupujemProdajem i Nekretnine.rs. Oglase gledaš na samom sajtu, kao i svaki posetilac.</p>
   </div>
 </header>
@@ -376,8 +376,11 @@ function nek(st,zones){
   (zones||[]).forEach(z=>add('idMZona[]',z.z));(zones||[]).forEach(z=>z.q.forEach(x=>add('idQuartiere[]',x)));
   add('prezzoMinimo',st.c[0]);add('prezzoMassimo',st.c[1]);add('superficieMinima',st.k[0]);add('superficieMassima',st.k[1]);
   if(stan&&(a!==''||b!=='')){
-    const lo=a===''||+a===0?'':S[a][1],hi=b===''||S[b][1]>=5?'':S[b][1];
+    let lo=a===''||+a===0?'':Math.ceil(S[a][1]),hi=b===''||S[b][1]>=5?'':Math.max(1,Math.floor(S[b][1]));
+    if(lo!==''&&hi!==''&&lo>hi)hi=lo;
     add('localiMinimo',lo);add('localiMassimo',hi);
+    const pola=[a,b].filter(x=>x!==''&&S[x][1]%1&&S[x][1]>1&&S[x][1]<5).map(x=>S[x][1]);
+    if(pola.length)n.push('Nekretnine.rs nema '+[...new Set(pola)].join(' ni ')+' sobe, pa traži '+(lo===''?'do '+hi:hi===''?'od '+lo+' naviše':lo===hi?'samo '+lo:'od '+lo+' do '+hi)+' (cele sobe)');
   }
   if(!advAll(st))n.push('nemaju izbor vlasnik/agencija');
   if(stan){

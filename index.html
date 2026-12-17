@@ -62,6 +62,7 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .hint{font-size:14px;color:var(--mute);margin:0}
 #zahtev{width:100%;min-height:120px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--field);font-family:inherit;font-size:15px;line-height:1.4;resize:vertical}
 #zRep{font-size:14px;line-height:1.45}
+#ops .grp{flex-basis:100%;font-size:14px;font-weight:600;color:var(--mute);margin:8px 0 -2px}
 .topbar{display:grid;gap:6px}
 #novoMsg{font-size:14px;color:var(--mute)}
 #novoMsg button{border:0;background:none;color:var(--acc);font-weight:600;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px}
@@ -233,23 +234,23 @@ const Z4=['garsonjera','jednosoban','jednoiposoban','dvosoban','dvoiposoban','tr
 // id, naziv, Halo, 4zida, KP lokacija, Nekretnine.rs (d = deo grada, g = grad, u = nije potvrđeno)
 const O=[
 ['beograd','Ceo Beograd','beograd','beograd',548,{g:'beograd'}],
-['barajevo','Barajevo','beograd-barajevo','barajevo-opstina-beograd',549,{d:'barajevo'}],
 ['cukarica','Čukarica','beograd-cukarica','cukarica-opstina-beograd',582,{d:'cukarica-sve-podlokacije'}],
-['grocka','Grocka','beograd-grocka','grocka-opstina-beograd',613,{d:'grocka-sve-podlokacije',u:1}],
-['lazarevac','Lazarevac','beograd-lazarevac','lazarevac-opstina-beograd',632,{g:'lazarevac-grad-beograd',u:1}],
-['mladenovac','Mladenovac','beograd-mladenovac','mladenovac-opstina-beograd',667,{g:'mladenovac-grad-beograd',u:1}],
 ['novi-beograd','Novi Beograd','beograd-novi-beograd','novi-beograd-beograd',691,{d:'novi-beograd-sve-podlokacije'}],
-['obrenovac','Obrenovac','beograd-obrenovac','obrenovac-opstina-beograd',764,{g:'obrenovac-grad-beograd'}],
 ['palilula','Palilula','beograd-palilula','palilula-opstina-beograd',794,{d:'palilula-sve-podlokacije/deo-grada/palilula-palilula-sve-podlokacije',u:1}],
 ['rakovica','Rakovica','beograd-rakovica','rakovica-opstina-beograd',838,{d:'rakovica-beograd-sve-podlokacije'}],
 ['savski-venac','Savski venac','beograd-savski-venac','savski-venac-beograd',854,{d:'savski-venac-sve-podlokacije'}],
-['sopot','Sopot','beograd-sopot','sopot-opstina-beograd',886,{d:'sopot',u:1}],
 ['stari-grad','Stari grad','beograd-stari-grad','stari-grad-opstina-beograd',907,{d:'stari-grad-sve-podlokacije'}],
-['surcin','Surčin','beograd-surcin','surcin-opstina-beograd',939,{d:'surcin'}],
 ['vozdovac','Voždovac','beograd-vozdovac','vozdovac-opstina-beograd',951,{d:'vozdovac-sve-podlokacije'}],
 ['vracar','Vračar','beograd-vracar','vracar-beograd',1006,{d:'vracar-sve-podlokacije'}],
 ['zemun','Zemun','beograd-zemun','zemun-opstina-beograd',1030,{d:'zemun-sve-podlokacije'}],
-['zvezdara','Zvezdara','beograd-zvezdara','zvezdara-opstina-beograd',1078,{d:'zvezdara-sve-podlokacije'}]
+['zvezdara','Zvezdara','beograd-zvezdara','zvezdara-opstina-beograd',1078,{d:'zvezdara-sve-podlokacije'}],
+['barajevo','Barajevo','beograd-barajevo','barajevo-opstina-beograd',549,{d:'barajevo'}],
+['grocka','Grocka','beograd-grocka','grocka-opstina-beograd',613,{d:'grocka-sve-podlokacije',u:1}],
+['lazarevac','Lazarevac','beograd-lazarevac','lazarevac-opstina-beograd',632,{g:'lazarevac-grad-beograd',u:1}],
+['mladenovac','Mladenovac','beograd-mladenovac','mladenovac-opstina-beograd',667,{g:'mladenovac-grad-beograd',u:1}],
+['obrenovac','Obrenovac','beograd-obrenovac','obrenovac-opstina-beograd',764,{g:'obrenovac-grad-beograd'}],
+['sopot','Sopot','beograd-sopot','sopot-opstina-beograd',886,{d:'sopot',u:1}],
+['surcin','Surčin','beograd-surcin','surcin-opstina-beograd',939,{d:'surcin'}]
 ];
 // Oglašivač: id, naziv, Halo ID, 4zida
 const A=[['agencija','Agencija',387238,'agencija'],['vlasnik','Vlasnik',387237,'vlasnik'],['investitor','Investitor',387300,'investitor']];
@@ -284,7 +285,10 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const KEY='pretraga-oglasa.v1';
 const chip=(id,label,type='checkbox',name='')=>`<label class="chip"><input type="${type}" id="${id}"${name?` name="${name}"`:''}><span>${esc(label)}</span></label>`;
 
-$('ops').innerHTML=O.map(o=>chip('op-'+o[0],o[1])).join('');
+const GRAD=['cukarica','novi-beograd','palilula','rakovica','savski-venac','stari-grad','vozdovac','vracar','zemun','zvezdara'];
+$('ops').innerHTML=chip('op-beograd','Ceo Beograd')
+  +'<span class="grp">Gradske opštine</span>'+O.filter(o=>GRAD.includes(o[0])).map(o=>chip('op-'+o[0],o[1])).join('')
+  +'<span class="grp">Prigradske opštine</span>'+O.filter(o=>o[0]!=='beograd'&&!GRAD.includes(o[0])).map(o=>chip('op-'+o[0],o[1])).join('');
 $('adv').innerHTML=A.map(a=>chip('ad-'+a[0],a[1])).join('');
 const grp=g=>`<fieldset><legend>${g[1]}</legend><div class="seg">`+g[3].map(o=>chip(`x-${g[0]}-${o[0]}`,o[1])).join('')+'</div></fieldset>';
 $('grpA').innerHTML='<div style="display:grid;gap:18px">'+X.slice(0,3).map(grp).join('')+'</div>';

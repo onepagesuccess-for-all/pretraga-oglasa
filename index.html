@@ -351,11 +351,13 @@ function halo(o,st,kraj,ids){
 }
 function zida(o,st,loc,more){
   const stan=st.tip==='stan',[a,b]=st.s,seg=[stan?'prodaja-stanova':'prodaja-kuca',loc||o[3]],n=[];
-  if(stan&&(a!==''||b!=='')){if(a!==''&&b!==''&&Z4[a]===Z4[b])seg.push(Z4[a]);else n.push('strukturu izaberi na sajtu')}
+  const str=[];
+  if(stan&&(a!==''||b!=='')){for(let i=a===''?0:+a;i<=(b===''?S.length-1:+b);i++)if(!str.includes(Z4[i]))str.push(Z4[i]);
+    if(str.length<new Set(Z4).size)seg.push(str[0]);else str.length=0}
   if(!advAll(st)){if(st.adv.length===1)seg.push(A.find(x=>x[0]===st.adv[0])[3]);else n.push('oglašivača izaberi na sajtu')}
   const p={skuplje_od:st.c[0],jeftinije_od:st.c[1],vece_od:st.k[0]===''?'':st.k[0]+'m2',manje_od:st.k[1]===''?'':st.k[1]+'m2',sortiranje:'najnoviji'};
   if(exCount(st))n.push('dodatne filtere izaberi na sajtu');
-  let q=qs(p);(more||[]).forEach(m=>q+=(q?'&':'?')+'mesto='+encodeURIComponent(m));
+  let q=qs(p);(more||[]).forEach(m=>q+=(q?'&':'?')+'mesto='+encodeURIComponent(m));str.slice(1).forEach(x=>q+=(q?'&':'?')+'struktura='+x);
   return{u:'https://www.4zida.rs/'+seg.join('/')+q,n};
 }
 function kp(o,st,loc){
@@ -373,9 +375,8 @@ function nek(st,zones){
   (zones||[]).forEach(z=>add('idMZona[]',z.z));(zones||[]).forEach(z=>z.q.forEach(x=>add('idQuartiere[]',x)));
   add('prezzoMinimo',st.c[0]);add('prezzoMassimo',st.c[1]);add('superficieMinima',st.k[0]);add('superficieMassima',st.k[1]);
   if(stan&&(a!==''||b!=='')){
-    const lo=a===''?'':Math.max(1,Math.floor(S[a][1])),hi=b===''||S[b][1]>=5?'':Math.ceil(S[b][1]);
+    const lo=a===''||+a===0?'':S[a][1],hi=b===''||S[b][1]>=5?'':S[b][1];
     add('localiMinimo',lo);add('localiMassimo',hi);
-    if((a!==''&&S[a][1]%1)||(b!==''&&S[b][1]%1))n.push('broj soba približno');
   }
   if(!advAll(st))n.push('nemaju izbor vlasnik/agencija');
   if(stan){

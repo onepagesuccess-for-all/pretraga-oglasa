@@ -38,7 +38,7 @@ header p{margin:8px 0 0;max-width:62ch;opacity:.92}
 <header>
   <div class="wrap">
     <h1>Pretraga oglasa</h1>
-    <p class="ver" style="margin:0;font-size:.8rem;opacity:.75">Verzija 18.12.2026 (6)</p>
+    <p class="ver" style="margin:0;font-size:.8rem;opacity:.75">Verzija 20.12.2026 (7)</p>
     <p>Kriterijume uneseš jednom, a ista pretraga se otvara na Halo oglasima, 4zidi, KupujemProdajem i Nekretnine.rs. Oglase gledaš na samom sajtu, kao i svaki posetilac.</p>
   </div>
 </header>
@@ -115,6 +115,10 @@ details#extra summary small{flex-basis:100%;padding-left:34px;font-weight:500;co
         <label class="chip"><input type="radio" name="tip" id="tip-stan" value="stan" checked><span>Stan</span></label>
         <label class="chip"><input type="radio" name="tip" id="tip-kuca" value="kuca"><span>Kuća</span></label>
       </div>
+      <div class="seg" style="margin-top:10px">
+        <label class="chip"><input type="radio" name="ug" id="ug-prodaja" value="prodaja" checked><span>Prodaja</span></label>
+        <label class="chip"><input type="radio" name="ug" id="ug-izdavanje" value="izdavanje"><span>Izdavanje</span></label>
+      </div>
     </fieldset>
 
     <fieldset>
@@ -125,7 +129,7 @@ details#extra summary small{flex-basis:100%;padding-left:34px;font-weight:500;co
     </fieldset>
 
     <fieldset>
-      <legend>Cena (€)</legend>
+      <legend id="cLeg">Cena (€)</legend>
       <div class="pair">
         <label class="f">od<input id="cMin" type="number" inputmode="numeric" min="0" step="1000" placeholder="npr. 80000"></label>
         <label class="f">do<input id="cMax" type="number" inputmode="numeric" min="0" step="1000" placeholder="npr. 150000"></label>
@@ -152,6 +156,12 @@ details#extra summary small{flex-basis:100%;padding-left:34px;font-weight:500;co
       <legend>Oglašivač</legend>
       <div class="seg" id="adv"></div>
       <p class="hint">Ako ništa ne izabereš, dobijaš oglase svih oglašivača.</p>
+    </fieldset>
+
+    <fieldset id="rentF" style="display:none">
+      <legend>Za izdavanje</legend>
+      <div class="seg" id="rentX"></div>
+      <p class="hint">Nameštenost: ako ništa ne izabereš, dobijaš sve.</p>
     </fieldset>
 
     <details id="extra">
@@ -282,6 +292,9 @@ const TRL={'č':'c','ć':'c','š':'s','ž':'z','đ':'dj','Č':'c','Ć':'c','Š':
 const slug=t=>t.replace(/[čćšžđČĆŠŽĐ]/g,c=>TRL[c]).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const krSlug=k=>k.length===1?slug(k[0]):k[1];
 const $=i=>document.getElementById(i);
+// Izdavanje: oznake koje važe samo za prodaju, i nameštenost [id, naziv, 4zida, KP]
+const SALEONLY=[12000004,12000026,12000018,12000019,12000028];
+const NAM=[[1,'Namešteno','namesteno',86],[2,'Polunamešteno','polunamesteno',87],[3,'Prazno','prazno',88]];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='pretraga-oglasa.v1';
 const chip=(id,label,type='checkbox',name='')=>`<label class="chip"><input type="${type}" id="${id}"${name?` name="${name}"`:''}><span>${esc(label)}</span></label>`;
@@ -291,6 +304,7 @@ $('ops').innerHTML=chip('op-beograd','Ceo Beograd')
   +'<span class="grp">Gradske opštine</span>'+O.filter(o=>GRAD.includes(o[0])).map(o=>chip('op-'+o[0],o[1])).join('')
   +'<span class="grp">Prigradske opštine</span>'+O.filter(o=>o[0]!=='beograd'&&!GRAD.includes(o[0])).map(o=>chip('op-'+o[0],o[1])).join('');
 $('adv').innerHTML=A.map(a=>chip('ad-'+a[0],a[1])).join('');
+$('rentX').innerHTML=NAM.map(n=>chip('nam-'+n[0],n[1])).join('')+chip('pet','Dozvoljeni kućni ljubimci');
 const grp=g=>`<fieldset><legend>${g[1]}</legend><div class="seg">`+g[3].map(o=>chip(`x-${g[0]}-${o[0]}`,o[1])).join('')+'</div></fieldset>';
 $('grpA').innerHTML='<div style="display:grid;gap:18px">'+X.slice(0,3).map(grp).join('')+'</div>';
 $('grpB').innerHTML='<div style="display:grid;gap:18px">'+X.slice(3).map(grp).join('')+'</div>';
@@ -314,13 +328,17 @@ function pair(a,b){const r=[num(a),num(b)];if(r[0]!==''&&r[1]!==''&&r[0]>r[1])r.
 function sel(a,b){const r=[$(a).value,$(b).value];if(r[0]!==''&&r[1]!==''&&+r[0]>+r[1])r.reverse();return r}
 function read(){
   const ex={};X.forEach(g=>ex[g[0]]=g[3].filter(o=>$(`x-${g[0]}-${o[0]}`).checked).map(o=>o[0]));
-  return{tip:$('tip-kuca').checked?'kuca':'stan',ops:O.filter(o=>$('op-'+o[0]).checked).map(o=>o[0]),
+  const ug=$('ug-izdavanje').checked?'izdavanje':'prodaja';
+  if(ug==='izdavanje')ex.dodatno=ex.dodatno.filter(id=>!SALEONLY.includes(id));
+  return{tip:$('tip-kuca').checked?'kuca':'stan',ug,nm:ug==='izdavanje'?NAM.filter(n=>$('nam-'+n[0]).checked).map(n=>n[0]):[],pet:ug==='izdavanje'&&$('pet').checked,ops:O.filter(o=>$('op-'+o[0]).checked).map(o=>o[0]),
     c:pair('cMin','cMax'),k:pair('kMin','kMax'),s:sel('sMin','sMax'),
     adv:A.filter(a=>$('ad-'+a[0]).checked).map(a=>a[0]),ex,fl:sel('fMin','fMax'),rz:pair('rMin','rMax'),
     kr:Object.fromEntries(Object.keys(KR).filter(op=>$('op-'+op)?.checked).map(op=>[op,KR[op].filter((k,i)=>$(`kr-${op}-${i}`)?.checked).map(k=>k[0])]).filter(e=>e[1].length))};
 }
 function write(st){
   $('tip-kuca').checked=st.tip==='kuca';$('tip-stan').checked=st.tip!=='kuca';
+  $('ug-izdavanje').checked=st.ug==='izdavanje';$('ug-prodaja').checked=st.ug!=='izdavanje';
+  NAM.forEach(n=>$('nam-'+n[0]).checked=(st.nm||[]).includes(n[0]));$('pet').checked=!!st.pet;
   O.forEach(o=>$('op-'+o[0]).checked=(st.ops||[]).includes(o[0]));
   drawKr(true);
   Object.entries(st.kr||{}).forEach(([op,names])=>KR[op]?.forEach((k,i)=>{if(names.includes(k[0])&&$(`kr-${op}-${i}`))$(`kr-${op}-${i}`).checked=true}));
@@ -347,8 +365,10 @@ function halo(o,st,kraj,ids){
     if(st.fl[1]!=='')p.sprat_order_i_to=F[st.fl[1]][1][1];
     if(st.rz[0]!==''||st.rz[1]!==''){p.mesecne_rezije_d_from=st.rz[0];p.mesecne_rezije_d_to=st.rz[1];p.mesecne_rezije_d_unit=4}
   }
-  if(ids)return{u:`https://www.halooglasi.com/nekretnine/${stan?'prodaja-stanova':'prodaja-kuca'}`+qs({'grad_id_l-lokacija_id_l-mikrolokacija_id_l':ids.join(','),...p}),n:[]};
-  return{u:`https://www.halooglasi.com/nekretnine/${stan?'prodaja-stanova':'prodaja-kuca'}/${o[2]}${kraj?'-'+kraj:''}`+qs(p),n:[]};
+  const rent=st.ug==='izdavanje',pth=(rent?'izdavanje-':'prodaja-')+(stan?'stanova':'kuca'),n=[];
+  if(rent&&(st.nm.length||st.pet))n.push([st.nm.length?'nameštenost':'',st.pet?'ljubimce':''].filter(Boolean).join(' i ')+' izaberi na sajtu');
+  if(ids)return{u:`https://www.halooglasi.com/nekretnine/${pth}`+qs({'grad_id_l-lokacija_id_l-mikrolokacija_id_l':ids.join(','),...p}),n};
+  return{u:`https://www.halooglasi.com/nekretnine/${pth}/${o[2]}${kraj?'-'+kraj:''}`+qs(p),n};
 }
 const exName=(g,id)=>X.find(x=>x[0]===g)[3].find(o=>o[0]===id)[1];
 // 4zida: Halo ID -> [parametar, vrednost]
@@ -357,7 +377,7 @@ const Z4X={grejanje:{1542:'centralno',1543:'etazno',1544:'ta_pec',1545:'gas',154
   dodatno:{12000004:['uknjizeno','da'],12000025:['poslednji_sprat','ne']},
   ostalo:{12100001:'terasa',12100002:'klima',12100007:'lift',12100008:'podrum',12100014:'video_nadzor',12100016:'sa_garazom',12100017:'sa_parkingom',12100031:'dvoriste'}};
 function zida(o,st,loc,more){
-  const stan=st.tip==='stan',[a,b]=st.s,seg=[stan?'prodaja-stanova':'prodaja-kuca',loc||o[3]],n=[];
+  const stan=st.tip==='stan',[a,b]=st.s,seg=[(st.ug==='izdavanje'?'izdavanje-':'prodaja-')+(stan?'stanova':'kuca'),loc||o[3]],n=[];
   const str=[];
   if(stan&&(a!==''||b!=='')){for(let i=a===''?0:+a;i<=(b===''?S.length-1:+b);i++)if(!str.includes(Z4[i]))str.push(Z4[i]);
     if(str.length<new Set(Z4).size)seg.push(str[0]);else str.length=0}
@@ -378,6 +398,10 @@ function zida(o,st,loc,more){
     if(st.rz[0]!==''||st.rz[1]!=='')miss.push('režije');
     if(ex.dodatno.includes(12000028))seg.push('hitno');
   }
+  if(st.ug==='izdavanje'){
+    if(st.nm.length===1)seg.push(NAM.find(x=>x[0]===st.nm[0])[2]);else if(st.nm.length>1)n.push('4zida prima samo jednu nameštenost, izaberi na sajtu');
+    if(st.pet)seg.push('dozvoljeni-kucni-ljubimci');
+  }
   if(miss.length)n.push('4zida nema: '+miss.join(', '));
   let q=qs(p);const ap=v=>q+=(q?'&':'?')+v;
   (more||[]).forEach(m=>ap('mesto='+encodeURIComponent(m)));str.slice(1).forEach(s=>ap('struktura='+s));x.forEach(ap);
@@ -390,7 +414,7 @@ const KPX={tipo:{387234:2,387235:1},stanje:{260581:81,370347:83,11950001:85,3703
   ostalo:{12100001:104,12100018:106,12100019:112,12100002:109,12100007:116,12100008:105,12100011:107,12100012:102,12100013:103,12100014:113,12100016:119,12100017:118}};
 const kpFloor=i=>i===0?[36]:i===1?[36,37]:i===2?[37,38]:i===3?[39]:[Math.min(40+(i-3),70)];
 function kp(o,st,loc){
-  const stan=st.tip==='stan',[a,b]=st.s,n=[],p={categoryId:2821,groupId:stan?2822:2823,realEstateLocation:loc||o[4],currency:'eur',priceFrom:st.c[0],priceTo:st.c[1],realEstateAreaFrom:st.k[0],realEstateAreaTo:st.k[1]};
+  const stan=st.tip==='stan',rent=st.ug==='izdavanje',[a,b]=st.s,n=[],p={categoryId:rent?2850:2821,groupId:rent?(stan?2851:2853):(stan?2822:2823),realEstateLocation:loc||o[4],currency:'eur',priceFrom:st.c[0],priceTo:st.c[1],realEstateAreaFrom:st.k[0],realEstateAreaTo:st.k[1]};
   if(stan&&(a!==''||b!=='')){const r=[];for(let i=a===''?0:+a;i<=(b===''?9:+b);i++)r.push(71+i);p.realEstateApartmentNumberOfRooms=r.join(',')}
   if(!advAll(st)){if(st.adv.length===1&&st.adv[0]==='vlasnik')p.realEstateAdvertiserType=179;else n.push('oglašivača izaberi na sajtu')}
   if(stan){
@@ -403,7 +427,9 @@ function kp(o,st,loc){
     if(cons.length===1)p.realEstateConstructionType=cons[0];
     if(cond.length)p.realEstateCondition=cond.join(',');
     if(heat.length)p.realEstateHeating=heat.join(',');
-    if(info.length)p.realEstateApartmentAdditionalInfo=info.join(',');
+    if(rent){const ri=info.map(v=>v<=113?v+80:v>=116&&v<=119?v+78:0).filter(Boolean);if(st.pet)ri.push(198);
+      if(ri.length)p.realEstateRentApartmentAdditionalInfo=ri.join(',')}
+    else if(info.length)p.realEstateApartmentAdditionalInfo=info.join(',');
     const[fa,fb]=st.fl;
     if(fa!==''||fb!==''){const f=[];for(let i=fa===''?0:+fa;i<=(fb===''?F.length-1:+fb);i++)kpFloor(i).forEach(v=>{if(!f.includes(v))f.push(v)});
       if(fa===''&&!f.includes(35))f.unshift(35);if(fb===''&&!f.includes(70))f.push(70);
@@ -412,13 +438,15 @@ function kp(o,st,loc){
     if(st.rz[0]!==''||st.rz[1]!=='')miss.push('režije');
     if(miss.length)n.push('KP nema: '+miss.join(', '));
   }
+  if(rent){if(st.nm.length)p.realEstateFurnishing=st.nm.map(x=>NAM.find(y=>y[0]===x)[3]).join(',');if(st.pet&&!stan)n.push('ljubimce izaberi na sajtu')}
   p.order='posted desc';
-  return{u:`https://www.kupujemprodajem.com/nekretnine-prodaja/${stan?'stanovi':'kuce'}/pretraga`+qs(p),n};
+  return{u:`https://www.kupujemprodajem.com/nekretnine-${rent?'izdavanje':'prodaja'}/${stan?'stanovi':'kuce'}/pretraga`+qs(p),n};
 }
 // Nekretnine.rs (novi oblik linka, decembar 2026)
 function nek(st,zones){
   const stan=st.tip==='stan',[a,b]=st.s,n=[],q=[],add=(k,v)=>{if(v!==''&&v!=null)q.push(k+'='+encodeURIComponent(v))};
-  let path=`https://www.nekretnine.rs/${stan?'prodaja-stanova':'prodaja-samostalnih-kuca'}/beograd/`;
+  let path=`https://www.nekretnine.rs/${st.ug==='izdavanje'?'izdavanje':'prodaja'}-${stan?'stanova':'samostalnih-kuca'}/beograd/`;
+  if(st.ug==='izdavanje'&&(st.nm.length||st.pet))n.push([st.nm.length?'nameštenost':'',st.pet?'ljubimce':''].filter(Boolean).join(' i ')+' izaberi na sajtu');
   (zones||[]).forEach(z=>add('idMZona[]',z.z));(zones||[]).forEach(z=>z.q.forEach(x=>add('idQuartiere[]',x)));
   add('prezzoMinimo',st.c[0]);add('prezzoMassimo',st.c[1]);add('superficieMinima',st.k[0]);add('superficieMassima',st.k[1]);
   if(stan&&(a!==''||b!=='')){
@@ -463,12 +491,17 @@ function render(){
   Object.keys(KR).forEach(op=>{const e=$('krn-'+op);if(e)e.textContent=st.kr[op]?`izabrano ${st.kr[op].length}`:'cela opština'});
   $('strukt').style.display=stan?'':'none';
   $('extra').style.display=stan?'':'none';
+  const rent=st.ug==='izdavanje';
+  $('rentF').style.display=rent?'':'none';
+  $('cLeg').textContent=rent?'Kirija (€ mesečno)':'Cena (€)';
+  $('cMin').placeholder=rent?'npr. 300':'npr. 80000';$('cMax').placeholder=rent?'npr. 600':'npr. 150000';$('cMin').step=$('cMax').step=rent?50:1000;
+  SALEONLY.forEach(id=>{const e=$('x-dodatno-'+id);if(e)e.closest('label').style.display=rent?'none':''});
   const ec=exCount(st);
   $('exCount').textContent=ec?`Izabrano dodatnih filtera: ${ec}`:'';
   const exl=stan?X.flatMap(g=>g[3].filter(o=>st.ex[g[0]].includes(o[0])).map(o=>o[1].toLowerCase())):[];
-  const parts=[stan?'Stanovi':'Kuće','prodaja',range(st.c,' €'),range(st.k,' m²'),stan?srange(st.s,i=>S[i][0].toLowerCase()):'',
+  const parts=[stan?'Stanovi':'Kuće',rent?'izdavanje':'prodaja',range(st.c,rent?' € mesečno':' €'),range(st.k,' m²'),stan?srange(st.s,i=>S[i][0].toLowerCase()):'',
     advAll(st)?'svi oglašivači':A.filter(a=>st.adv.includes(a[0])).map(a=>a[1].toLowerCase()).join(' i '),
-    stan?srange(st.fl,i=>F[i][0].toLowerCase()):'',stan&&(st.rz[0]!==''||st.rz[1]!=='')?'režije '+range(st.rz,' €'):'',...exl].filter(Boolean);
+    stan?srange(st.fl,i=>F[i][0].toLowerCase()):'',stan&&(st.rz[0]!==''||st.rz[1]!=='')?'režije '+range(st.rz,' €'):'',...st.nm.map(x=>NAM.find(y=>y[0]===x)[1].toLowerCase()),st.pet?'dozvoljeni ljubimci':'',...exl].filter(Boolean);
   const krs=Object.values(st.kr).flat();if(krs.length)parts.splice(2,0,'krajevi: '+krs.join(', '));
   $('sum').textContent=parts.join(' · ')+(st.ops.length?'':' · lokacija nije izabrana, pa je uzet ceo Beograd');
   last=[];

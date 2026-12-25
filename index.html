@@ -38,7 +38,7 @@ header p{margin:8px 0 0;max-width:62ch;opacity:.92}
 <header>
   <div class="wrap">
     <h1>Pretraga oglasa</h1>
-    <p class="ver" style="margin:0;font-size:.8rem;opacity:.75">Verzija 21.12.2026 (8)</p>
+    <p class="ver" style="margin:0;font-size:.8rem;opacity:.75">Verzija 25.12.2026 (9)</p>
     <p>Kriterijume uneseš jednom, a ista pretraga se otvara na Halo oglasima, 4zidi, KupujemProdajem i Nekretnine.rs. Oglase gledaš na samom sajtu, kao i svaki posetilac.</p>
   </div>
 </header>
@@ -391,7 +391,9 @@ function zida(o,st,loc,more){
     ex.stanje.forEach(id=>Z4X.stanje[id]?xa('stanje',Z4X.stanje[id]):miss.push(exName('stanje',id)));
     ex.grejanje.forEach(id=>Z4X.grejanje[id]?xa('grejanje',Z4X.grejanje[id]):miss.push(exName('grejanje',id)));
     ex.dodatno.forEach(id=>{const m=Z4X.dodatno[id];if(m)xa(m[0],m[1]);else if(id!==12000028)miss.push(exName('dodatno',id))});
-    ex.ostalo.forEach(id=>Z4X.ostalo[id]?xa(Z4X.ostalo[id],'da'):miss.push(exName('ostalo',id)));
+    const sl=[];
+    ex.ostalo.forEach(id=>{if(Z4X.ostalo[id])xa(Z4X.ostalo[id],'da');else if(id===12100018||id===12100019){xa('terasa','da');sl.push(exName('ostalo',id).toLowerCase()+' → terasa')}else miss.push(exName('ostalo',id))});
+    if(sl.length)n.push('slično: '+sl.join('; '));
     const[fa,fb]=st.fl;
     if(fa!==''){if(+fa===3)xa('sprat_od',-5);else if(+fa>3)xa('sprat_od',+fa-3)}
     if(fb!==''&&+fb<F.length-1){if(+fb>3)xa('sprat_do',+fb-3);else miss.push('sprat do '+F[fb][0].toLowerCase())}
@@ -446,7 +448,12 @@ function kp(o,st,loc){
 function nek(st,zones){
   const stan=st.tip==='stan',[a,b]=st.s,n=[],q=[],add=(k,v)=>{if(v!==''&&v!=null)q.push(k+'='+encodeURIComponent(v))};
   let path=`https://www.nekretnine.rs/${st.ug==='izdavanje'?'izdavanje':'prodaja'}-${stan?'stanova':'samostalnih-kuca'}/beograd/`;
-  if(st.ug==='izdavanje'&&(st.nm.length||st.pet))n.push([st.nm.length?'nameštenost':'',st.pet?'ljubimce':''].filter(Boolean).join(' i ')+' izaberi na sajtu');
+  if(st.ug==='izdavanje'){
+    const ima=x=>st.nm.includes(x);
+    if(ima(1)&&!ima(3))add('arredato','on');else if(ima(3)&&!ima(1))add('arredato','off');
+    if(ima(2)&&!ima(1))n.push(ima(3)?'polunamešteno izaberi na sajtu':'nemaju polunamešteno, izaberi na sajtu');
+    if(st.pet)n.push('ljubimce izaberi na sajtu');
+  }
   (zones||[]).forEach(z=>add('idMZona[]',z.z));(zones||[]).forEach(z=>z.q.forEach(x=>add('idQuartiere[]',x)));
   add('prezzoMinimo',st.c[0]);add('prezzoMassimo',st.c[1]);add('superficieMinima',st.k[0]);add('superficieMassima',st.k[1]);
   if(stan&&(a!==''||b!=='')){
@@ -458,14 +465,24 @@ function nek(st,zones){
   }
   if(!advAll(st))n.push('nemaju izbor vlasnik/agencija');
   if(stan){
-    const miss=[],has=(g,id)=>st.ex[g].includes(id),nm=(g,id)=>X.find(x=>x[0]===g)[3].find(o=>o[0]===id)[1];
-    X.forEach(g=>st.ex[g[0]].forEach(id=>{
-      if(g[0]==='tipo'&&id===387235)return add('conditions[]',1);
-      if(g[0]==='grejanje'&&id===1542)return add('riscaldamenti[]',2);
-      if(g[0]==='ostalo'){if(id===12100001)return add('terrazzo',1);if(id===12100008)return add('cantina',1);if(id===12100031)return add('giardino[]',10);if(id===12100007)return path+='sa-liftom/';if(id===12100016||id===12100017)return}
-      if(g[0]==='dodatno'&&id===12000025)return;
-      miss.push(nm(g[0],id));
-    }));
+    const miss=[],sl=[],has=(g,id)=>st.ex[g].includes(id),nm=(g,id)=>X.find(x=>x[0]===g)[3].find(o=>o[0]===id)[1];
+    const gr=st.ex.grejanje,auto=gr.filter(id=>id!==1542);
+    if(has('grejanje',1542))add('riscaldamenti[]',2);
+    if(auto.length){add('riscaldamenti[]',1);sl.push(auto.map(id=>nm('grejanje',id)).join('/')+' → autonomno grejanje')}
+    if(has('ostalo',12100002)){if(gr.length)miss.push('klima');else add('riscaldamenti[]',10)}
+    const STN={370347:[6],11950001:[6],370348:[5],260581:[2]};
+    st.ex.stanje.forEach(id=>STN[id].forEach(v=>add('conditions[]',v)));
+    if(has('stanje',260581))sl.push('izvorno → dobro/upotrebljivo');
+    if(has('stanje',11950001))sl.push('lux → odlično/renovirano');
+    if(has('tipo',387235))add('conditions[]',1);
+    if(has('ostalo',12100018)||has('ostalo',12100019)){add('balcone',1);sl.push((has('ostalo',12100019)?'lođa':'francuski balkon')+' → balkon')}
+    const OK={ostalo:[12100001,12100008,12100031,12100007,12100016,12100017,12100002,12100018,12100019],dodatno:[12000025],grejanje:gr,stanje:st.ex.stanje,tipo:[387235]};
+    if(has('ostalo',12100001))add('terrazzo',1);
+    if(has('ostalo',12100008))add('cantina',1);
+    if(has('ostalo',12100031))add('giardino[]',10);
+    if(has('ostalo',12100007))path+='sa-liftom/';
+    X.forEach(g=>st.ex[g[0]].forEach(id=>{if(!(OK[g[0]]||[]).includes(id))miss.push(nm(g[0],id))}));
+    if(miss.includes('Uknjižen'))miss[miss.indexOf('Uknjižen')]='uknjiženo (većina oglasa ga ne navodi)';
     if(has('ostalo',12100016)||has('ostalo',12100017)){[4,1,3].forEach(v=>add('boxAuto[]',v));n.push('garaža i parking zajedno')}
     const fp=new Set();
     if(st.fl[0]!==''||st.fl[1]!==''){
@@ -476,6 +493,7 @@ function nek(st,zones){
     if(fp.size===3)fp.clear();
     if(fp.size){[...fp].sort().forEach(v=>add('fasciaPiano[]',v));n.push('sprat približno (prizemlje / međuspratovi / poslednji)')}
     if(st.rz[0]!==''||st.rz[1]!=='')miss.push('režije');
+    if(sl.length)n.push('slično: '+sl.join('; '));
     if(miss.length)n.push('na sajtu izaberi: '+miss.join(', '));
   }
   return{u:path+(q.length?'?'+q.join('&'):''),n};
